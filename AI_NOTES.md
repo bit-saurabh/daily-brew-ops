@@ -155,8 +155,37 @@ The change was made before any benchmark execution.
 **What I learned:**
 
 Evaluation datasets should test realistic language variations, not merely whether an algorithm can match obvious keywords. BM25 primarily relies on lexical matching, which can limit its effectiveness with multilingual and paraphrased queries.
+### Issue 5: Evaluation-Driven Retrieval Normalization
 
-### Issue 5: To Be Documented
+**Milestone:** 3 — Retrieval Optimization
+
+**Problem:**
+
+The initial BM25 implementation achieved complete evidence retrieval for 12 out of 13 benchmark questions with required knowledge entries.
+
+However, a read-only audit confirmed that several normalization mappings were influenced by the official evaluation questions. Examples include "khol" to "open" for Q4 and "ground" to "grind" for Q1.
+
+**How I identified it:**
+
+I reviewed the retrieval implementation report and requested an audit of the origin of the normalization mappings. Codex confirmed that the mappings were influenced by the benchmark questions and initial retrieval failures.
+
+**Decision:**
+
+Retain legitimate domain-specific vocabulary mappings, but report the 12/13 result as development-set retrieval coverage rather than independent validation performance.
+
+Create and freeze supplementary validation questions that are not used to design further retrieval rules.
+
+**Verification:**
+
+The audit confirmed that the original knowledge base, evaluation questions, scoring criteria and baseline results remain unchanged. Supplementary validation questions have been created but have not yet been executed.
+
+**What I learned:**
+
+Improving retrieval against a known evaluation dataset can produce optimistic performance estimates. Development-set results and supplementary validation results must be reported separately.
+
+**Status:** Documented; supplementary validation pending.
+
+### Issue 6: To Be Documented
 
 Reserved for a genuine issue identified during subsequent development.
 

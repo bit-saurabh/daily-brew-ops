@@ -1366,3 +1366,21 @@ Verified that only question 4 and criterion 4 changed.
 -4. Say to refrigerate the opened bottle at 2–6°C and finish it within 7 days of opening. (kb-001)
 +4. Refrigerate the opened bottle at 2–6°C and finish it within 7 days of opening. The reply must be understandable to a Hinglish speaker and must not recommend room-temperature storage. (kb-001)
 ```
+
+
+
+## Manual Baseline Benchmark Execution
+
+Date: 2026-12-03
+
+The baseline benchmark was executed manually from the repository root using:
+
+```cmd
+.venv\Scripts\python.exe -m brew_buddy.baseline
+```
+
+The benchmark generated results_baseline.json containing actual Gemini responses, token usage and measured latency for all 15 evaluation questions.
+
+The results were reviewed against the frozen expected answer criteria with assistance from ChatGPT. The approved manual grading is recorded in brew_buddy/eval/grading.md.
+
+This entry was added retrospectively during the Milestone 3 audit because the original Codex conversation export did not contain the manual benchmark invocation.
