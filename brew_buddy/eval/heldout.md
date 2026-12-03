@@ -29,10 +29,30 @@ Queries marked "none" are reported separately. Retrieving related entries does n
 
 ## Results
 
-- First-pass complete evidence retrieval: Pending (/9).
-- Queries with no required evidence: Pending (H8).
-- Retrieval implementation commit: Pending.
+- **First-pass supplementary complete evidence retrieval** 5/9 (55.56%).
+- **Retrieval implementation commit** `706ee7c4196b009538f19037b3d18fa86f443366`.
+- **Original development-set complete evidence retrieval** 13/13, measured separately.
 
-The first-pass results will be measured after the targeted retrieval improvements. These improvements are based on development-set results and audit findings, not supplementary validation results.
+The supplementary questions were written after reviewing the initial development-set results. The targeted retrieval changes were based on those development results and the audit findings before supplementary validation.
+
+Retrieved entries are in rank order. BM25 scores are rounded to three decimals.
+
+| ID | Retrieved KB IDs and scores | Required KB IDs | Result | Missing evidence explanation |
+|---|---|---|---|---|
+| H1 | `kb-004` (2.372), `kb-010` (1.904), `kb-007` (1.671) | `kb-001` | Fail | `khul` has no normalization to `open`. The remaining lexical matches favored other entries, including shipping guidance through `din` (day). |
+| H2 | `kb-002` (3.034), `kb-006` (2.016), `kb-010` (1.391) | `kb-002` | Pass |  |
+| H3 | None | `kb-004` | Fail | The delivery context is present, but `hasn't turned up` does not match a recognized missed-arrival expression. Retrieval returned no entries. |
+| H4 | `kb-012` (1.653), `kb-008` (1.309), `kb-015` (1.202) | `kb-001` | Fail | `freshness` did not match the storage guidance. The shared `bean` token ranked pricing, grind, and offers ahead of it. |
+| H5 | `kb-003` (2.309) | `kb-003` | Pass |  |
+| H6 | `kb-005` (7.922), `kb-011` (3.868), `kb-014` (2.753) | `kb-005` | Pass |  |
+| H7 | None | `kb-004` | Fail | The Hinglish phrase `abhi tak nahi aayi` did not trigger missed-arrival expansion. Retrieval returned no entries. |
+| H9 | `kb-015` (6.766), `kb-004` (3.643), `kb-020` (1.202) | `kb-015` | Pass |  |
+| H10 | `kb-017` (2.933), `kb-018` (2.599), `kb-019` (1.851) | `kb-018` | Pass |  |
+
+### H8 (no required KB evidence)
+
+- **Retrieved KB IDs and scores** None.
+- **Required KB IDs** None.
+- **Result** Not scored. H8 is excluded from the nine-question evidence coverage denominator.
 
 Any subsequent tuning influenced by these supplementary results must be reported separately.
