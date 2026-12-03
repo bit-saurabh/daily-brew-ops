@@ -7,7 +7,7 @@ Take-home assignment for a fictional D2C coffee brand, "Daily Brew".
 The assignment PDF is the source of truth. Deadline: 5 Dec 2026, 2 PM IST.
 
 ## Structure
-- brew_buddy/   (run all Part B commands from inside this folder)
+- brew_buddy/   (Part B: supports execution from the repository root or inside this directory)
   - baseline.py    starter code from the assignment; keep its structure and function names
   - optimized.py   BM25 retrieval version
   - retrieval.py, llm_provider.py
@@ -22,6 +22,7 @@ The assignment PDF is the source of truth. Deadline: 5 Dec 2026, 2 PM IST.
 - Python 3.11+. Minimal dependencies: google-genai, rank_bm25, python-dotenv, pytest (streamlit only for the Part C UI).
 - No LangChain, vector databases, Docker, auth, or separate frontend/backend.
 - Baseline and optimized versions must use the same model and generation settings.
+- Temperature is left at the model default. Both implementations must use identical generation settings. The model is configured through GEMINI_MODEL in .env.
 - Token counts must come from actual API response metadata.
   Latency must be measured locally. Never fabricate or hardcode results.
 - Billable output tokens include candidate output and thinking tokens
@@ -35,9 +36,17 @@ The assignment PDF is the source of truth. Deadline: 5 Dec 2026, 2 PM IST.
   the baseline and optimized versions.
 - API-only latency is used for smoke testing and diagnostics, not as
   the primary benchmark latency metric.
+- brew_buddy/ is a Python package containing __init__.py.
+  Use conditional imports where needed to support both
+  `python baseline.py` and `python -m brew_buddy.baseline`.
+  Do not remove __init__.py or manually modify sys.path.
 
 ## Security
-- The API key lives only in .env (GEMINI_API_KEY). Never commit .env, never print the key, never put it in logs.
+- API credentials live only in the repository root .env file.
+- GEMINI_API_KEY and GEMINI_MODEL are loaded from .env.
+- Never commit .env, print the API key, or expose it in session logs.
+- .env.example must contain placeholders only.
+- Never commit .venv/ or generated Python cache files.
 
 ## Do NOT
 - Do not rewrite baseline.py from scratch or rename its functions.
@@ -47,6 +56,34 @@ The assignment PDF is the source of truth. Deadline: 5 Dec 2026, 2 PM IST.
 - Do not install new dependencies without telling me.
 
 ## How to run
-cd brew_buddy && python baseline.py
-cd brew_buddy && python optimized.py
-pytest
+
+Run all commands from the repository root.
+
+### Initial setup
+```cmd
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Offline tests
+```cmd
+.venv\Scripts\python.exe -m pytest -q
+```
+
+### Manual smoke test
+```cmd
+.venv\Scripts\python.exe -m brew_buddy.smoke_test
+```
+
+### Baseline
+```cmd
+.venv\Scripts\python.exe -m brew_buddy.baseline
+```
+
+### Optimized
+```cmd
+.venv\Scripts\python.exe -m brew_buddy.optimized
+```
+
+Run benchmarks only after the required files are available
+and the user has approved API execution.
