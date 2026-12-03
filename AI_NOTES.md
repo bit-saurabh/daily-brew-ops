@@ -1,0 +1,169 @@
+# AI Development Notes
+
+## 1. AI-Assisted Development Approach
+
+I used Codex as my primary coding agent and ChatGPT for technical guidance, implementation planning, and reviewing engineering decisions.
+
+My development workflow consists of:
+
+1. Defining requirements and implementation milestones.
+2. Providing instructions to Codex.
+3. Reviewing the generated implementation.
+4. Running tests and verifying actual results.
+5. Identifying issues and requesting targeted corrections.
+6. Understanding the implementation before proceeding.
+
+I chose an incremental development approach rather than generating the entire project in a single prompt.
+
+## 2. AI Mistakes and Corrections
+
+### Issue 1: Working Directory Dependency
+
+**Milestone:** 1 — Baseline Implementation
+
+**Problem:**
+
+Codex implemented package-style imports to support module execution from the repository root. However, the baseline retained relative paths for loading the knowledge base, reading evaluation questions, and saving benchmark results.
+
+Consequently, the imports supported execution from the repository root, but the file paths did not.
+
+**How I identified it:**
+
+During the implementation review, I questioned the package structure and whether the baseline could execute correctly from different working directories. Codex confirmed the relative path limitation.
+
+**Proposed correction:**
+
+Resolve file paths relative to the location of baseline.py using pathlib and __file__, rather than relying on the terminal's current working directory.
+
+**Correction:**
+
+I instructed Codex to resolve the knowledge base, evaluation questions, and benchmark output paths relative to baseline.py using pathlib and __file__.
+
+**Verification:**
+
+Codex reported that the corrected baseline supports execution from both the repository root and the brew_buddy directory. The updated offline test suite passed all 22 tests. Full baseline execution is pending creation of the evaluation dataset.
+
+**Status:** Fixed; full baseline verification pending.
+
+
+**What I learned:**
+
+Python module imports and filesystem path resolution are separate concerns. Successful imports do not guarantee that a script can locate its required files.
+
+### Issue 2: Incomplete LLM Responses Treated as Successful
+
+**Milestone:** 1 — Gemini API Integration
+
+**Problem:**
+
+The initial Gemini provider validated response text and token usage but did not check the candidate's finish reason. A truncated response could therefore be accepted as a complete answer.
+
+**How I identified it:**
+
+During a structured AI-assisted code review, I asked Codex to identify limitations and missing edge cases in its own implementation. Codex identified the missing finish-reason validation.
+
+**Proposed correction:**
+
+Validate the candidate's finish reason and explicitly handle incomplete or unsuccessful responses. Add mocked tests to verify this behavior.
+
+**Correction:**
+
+I requested finish-reason validation in the Gemini provider. The updated implementation requires a STOP finish reason and raises an explicit error for truncated responses, unsuccessful generation, or missing completion metadata.
+
+**Verification:**
+
+Codex added mocked tests covering unsuccessful completion scenarios. The updated offline test suite reported 22 passing tests.
+
+**Status:** Fixed and tested offline.
+
+**What I learned:**
+
+A successful API request does not necessarily mean that the generated response is complete or suitable for the application.
+
+### Issue 3: Incomplete Latency Measurement
+
+**Milestone:** 1 — Benchmarking Preparation
+
+**Problem:**
+
+While standardizing latency measurements, Codex moved the benchmark timing to the provider's API request. This excluded knowledge base loading, prompt construction, client initialization, and future retrieval overhead.
+
+**How I identified it:**
+
+I reviewed Codex's implementation report and noticed that the proposed optimized assistant would reuse API-only latency. This would hide the processing overhead introduced by BM25 retrieval.
+
+**Correction requested:**
+
+Measure end-to-end answer latency in both the baseline and optimized implementations using the same measurement boundaries. Retain API-only latency separately for diagnostic purposes.
+
+**Correction:**
+
+I instructed Codex to move latency measurement back into the baseline's answer() function and use time.perf_counter().
+
+The timer now starts before knowledge base loading and includes prompt construction, client initialization, the API request, and response validation.
+
+I decided that the optimized implementation must use equivalent timing boundaries, including retrieval overhead. API-only latency remains available separately for diagnostic purposes.
+
+**Verification:**
+
+Codex updated the automated test to verify the timing order and the reported latency_s value. All 22 offline tests passed in 1.56 seconds, as reported by Codex.
+
+**Status:** Fixed and tested offline. Full benchmark verification pending.
+
+**What I learned:**
+
+Performance comparisons must use consistent measurement boundaries and account for the overhead introduced by an optimization.
+
+
+### Issue 4: To Be Documented
+
+Reserved for a genuine issue identified during subsequent development.
+
+## 3. Independent Engineering Decision
+
+### Decision 1: Use the Model's Default Temperature
+
+**AI suggestion:**
+
+Codex explicitly configured the Gemini model with a temperature of 1.0 to maintain consistent generation settings.
+
+**My decision:**
+
+I requested removal of the hardcoded temperature and decided to use the selected model's default generation settings.
+
+**Reasoning:**
+
+The initial temperature selection was not supported by model-specific testing. Hardcoding it introduced an unnecessary assumption and could reduce compatibility with other Gemini models.
+
+For a fair benchmark, both the baseline and optimized assistant should use the same model and generation configuration.
+
+**Trade-off:**
+
+Using the model's default temperature does not guarantee deterministic responses. However, it avoids imposing an unverified setting.
+
+**Status:** Correction requested; verification pending.
+
+## 4. Development Verification Log
+
+### Final Milestone 1 Verification
+
+Date: 3 December 2026
+
+- Offline tests: 22 passed in 0.88 seconds.
+- Manual Gemini API smoke test: Passed.
+- Model: gemini-3.5-flash-lite.
+- Input tokens: 10.
+- Billable output tokens: 2.
+- Thinking tokens: Not reported by the API.
+- API request latency: 0.832 seconds.
+- Confirmed .env and .venv are ignored by Git.
+- Verified .env.example contains no API credentials.
+
+All Milestone 1 corrections passed offline testing.
+Full baseline benchmarking is pending the evaluation dataset.
+
+## 5. AI Session Logs
+
+The AI session transcripts associated with project development will be maintained in the ai-logs/ directory.
+
+This document will be updated as implementation, testing, and code review progress.

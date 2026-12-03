@@ -22,9 +22,19 @@ The assignment PDF is the source of truth. Deadline: 5 Dec 2026, 2 PM IST.
 - Python 3.11+. Minimal dependencies: google-genai, rank_bm25, python-dotenv, pytest (streamlit only for the Part C UI).
 - No LangChain, vector databases, Docker, auth, or separate frontend/backend.
 - Baseline and optimized versions must use the same model and generation settings.
-- Token counts and latency come from real API responses. Never fabricate or hardcode results.
+- Token counts must come from actual API response metadata.
+  Latency must be measured locally. Never fabricate or hardcode results.
+- Billable output tokens include candidate output and thinking tokens
+  where applicable, without double counting.
 - Small functions, short comments explaining WHY. Keep code simple enough for a beginner to explain.
 - Synthetic data only, generated with a fixed random seed.
+- Latency (`latency_s`) is measured end to end inside `answer()` using
+  `time.perf_counter()`, starting before KB loading or retrieval and
+  ending after response validation. This is an intentional deviation
+  from the starter's timing logic to ensure a fair comparison between
+  the baseline and optimized versions.
+- API-only latency is used for smoke testing and diagnostics, not as
+  the primary benchmark latency metric.
 
 ## Security
 - The API key lives only in .env (GEMINI_API_KEY). Never commit .env, never print the key, never put it in logs.
