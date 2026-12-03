@@ -80,6 +80,19 @@ def test_answer_uses_baseline_settings_for_medical_and_unknown_queries(
     generate.assert_called_once()
 
 
+def test_order_status_expansion_keeps_the_original_question(monkeypatch):
+    question = "  My coffee should have arrived yesterday.  "
+    provider = Mock(return_value=("Please share your order number.", 30, 7))
+    monkeypatch.setattr(baseline, "gemini_call_llm", provider)
+
+    optimized.answer(question)
+
+    provider.assert_called_once()
+    system, user = provider.call_args.args
+    assert "id: kb-004" in system
+    assert user == question
+
+
 def test_answer_propagates_provider_validation_error(generate):
     generate.return_value = types.GenerateContentResponse()
 

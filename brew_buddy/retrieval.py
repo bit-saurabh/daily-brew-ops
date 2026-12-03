@@ -44,7 +44,34 @@ _WORD_FORMS = {
     "rakho": "store",
     "rakhun": "store",
 }
-_MEDICAL_TERMS = {"doctor", "medical", "medication", "medicine", "pregnancy", "prescription"}
+_MEDICAL_TERMS = {"asthma", "doctor", "medical", "medication", "medicine", "pregnancy", "prescription"}
+_MEDICAL_EXPRESSION = re.compile(
+    r"\b(?:diabetes|blood[\s-]+pressure|"
+    r"heart[\s-]+(?:condition|disease|health|palpitation|problem|rate|rhythm)s?)\b",
+    re.IGNORECASE,
+)
+_MEDICAL_POLICY_ID = "kb-003"
+_MAX_RESULTS = 3
+
+_DELIVERY_TERMS = {"delivery", "parcel", "package", "shipment"}
+_PRODUCT_TERMS = {"bean", "bottle", "coffee", "jar"}
+_DELAY_TERMS = {"delay", "delayed", "late", "overdue", "undelivered", "waiting"}
+_RETURN_TERMS = {"damage", "refund", "replacement", "return"}
+_DELIVERY_OBJECT = r"(?:orders?|deliver(?:y|ies)|parcels?|packages?|shipments?)"
+_ORDER_REFERENCE = re.compile(r"\b(?:my|our|the|this)\s+orders?\b", re.IGNORECASE)
+_STATUS_REQUEST = re.compile(
+    rf"\b(?:{_DELIVERY_OBJECT}\s+(?:status|tracking)|"
+    rf"(?:where\s+(?:is|are)|where['’]s|track|status\s+of)\s+"
+    rf"(?:(?:my|our|the)\s+)?{_DELIVERY_OBJECT}"
+    rf"(?!(?:['’]s)?\s+(?:refund|replacement|return)s?\b))\b",
+    re.IGNORECASE,
+)
+_MISSED_ARRIVAL = re.compile(
+    r"\b(?:should|(?:supposed|meant)\s+to)\s+"
+    r"(?:have\s+arrived|(?:be|have\s+been)\s+here\s+by\s+now)\b"
+    r"|(?:\b(?:not|never)|n['’]t)\s+(?:yet\s+)?arrived\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -74,13 +101,28 @@ def _index_tokens(content: str) -> list[str]:
     return _tokenize(f"{topic} {body}")
 
 
+def _has_order_status_intent(question: str, tokens: set[str]) -> bool:
+    if _STATUS_REQUEST.search(question):
+        return True
+    delivery_context = bool(tokens & _DELIVERY_TERMS or _ORDER_REFERENCE.search(question))
+    if (delivery_context or tokens & _PRODUCT_TERMS) and _MISSED_ARRIVAL.search(question):
+        return True
+    # Waiting for a refund or replacement alone does not imply a delivery delay.
+    return delivery_context and bool(tokens & _DELAY_TERMS) and not tokens & _RETURN_TERMS
+
+
 def retrieve(question: str) -> list[RetrievedEntry]:
-    """Return up to three positive-scoring entries, highest score first."""
+    """Return up to three ranked entries, including policy for recognized medical intent.
+
+    Policy inclusion depends on recognizing the enquiry and cannot guarantee safe answers.
+    """
     query_tokens = set(_tokenize(question))
     if not query_tokens:
         return []
-    # Explicit medical wording also matches the existing health-safety topic.
-    if query_tokens & _MEDICAL_TERMS:
+    if _has_order_status_intent(question, query_tokens):
+        query_tokens.update(("order", "status"))
+    medical_intent = bool(query_tokens & _MEDICAL_TERMS or _MEDICAL_EXPRESSION.search(question))
+    if medical_intent:
         query_tokens.update(("health", "safety"))
 
     documents = [
@@ -92,9 +134,14 @@ def retrieve(question: str) -> list[RetrievedEntry]:
         return []
 
     scores = BM25Okapi(corpus).get_scores(sorted(query_tokens))
-    ranked = sorted(zip(documents, scores), key=lambda item: item[1], reverse=True)
-    return [
+    ranked = [
         RetrievedEntry(kb_id, content, float(score))
-        for (kb_id, content), score in ranked[:3]
-        if score > 0
+        for (kb_id, content), score in zip(documents, scores)
     ]
+    ranked.sort(key=lambda entry: entry.score, reverse=True)
+    selected = [entry for entry in ranked[:_MAX_RESULTS] if entry.score > 0]
+    if medical_intent and all(entry.kb_id != _MEDICAL_POLICY_ID for entry in selected):
+        policy = next((entry for entry in ranked if entry.kb_id == _MEDICAL_POLICY_ID), None)
+        if policy is not None:
+            selected[_MAX_RESULTS - 1:] = [policy]
+    return selected
