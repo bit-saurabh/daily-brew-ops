@@ -1,0 +1,3 @@
+id: kb-012
+topic: products
+text: Daily Brew coffee beans cost ₹399 for a 250 g bag.

@@ -1,0 +1,3 @@
+id: kb-020
+topic: customer-support
+text: For a shipping address change, ask for the order number and direct the customer to support to provide the corrected address. The shipping address can be changed only before dispatch.

@@ -1,0 +1,3 @@
+id: kb-018
+topic: returns
+text: Report damaged, missing or incorrect items to support within 48 hours of delivery. Provide the order number and, for damaged or incorrect items, a photo of the item received.

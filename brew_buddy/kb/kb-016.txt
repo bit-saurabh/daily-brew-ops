@@ -1,0 +1,3 @@
+id: kb-016
+topic: shipping
+text: Shipping costs ₹49 when the merchandise subtotal after discounts is below ₹799. Shipping is free when that subtotal is ₹799 or more.

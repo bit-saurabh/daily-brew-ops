@@ -1,0 +1,3 @@
+id: kb-008
+topic: brewing
+text: Coffee beans can be ordered whole or coarsely ground. Choose the coarse grind for a French press or homemade cold brew.

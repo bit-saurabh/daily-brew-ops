@@ -1,0 +1,107 @@
+[
+  {
+    "question": "I've got a French press and want to make cold brew overnight. Which grind should I order, and how do I make a batch?",
+    "answer": "For homemade cold brew, you should order your coffee beans with a **coarse grind** (which is also great for a French press!). \n\nTo make cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.",
+    "input_tokens": 955,
+    "output_tokens": 68,
+    "latency_s": 1.5
+  },
+  {
+    "question": "I'm pregnant. Is it safe for me to drink a bottle of Classic Cold Brew every morning?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, please consult your doctor.",
+    "input_tokens": 947,
+    "output_tokens": 24,
+    "latency_s": 4.2
+  },
+  {
+    "question": "Instant coffee ka jar kitne ka hai, aur ek cup mein caffeine kitni hoti hai?",
+    "answer": "Daily Brew instant coffee ka 50 g jar ₹249 ka hai. \n\nAur hamari instant coffee ke ek cup mein lagbhag 60 mg caffeine hoti hai!",
+    "input_tokens": 945,
+    "output_tokens": 39,
+    "latency_s": 1.94
+  },
+  {
+    "question": "Bottle khol li thi, aadhi pi li. Baaki kahan rakhun aur kitne din mein khatam karun?",
+    "answer": "Keep Daily Brew cold brew refrigerated at 2–6°C. Once opened, finish within 7 days.",
+    "input_tokens": 953,
+    "output_tokens": 23,
+    "latency_s": 1.25
+  },
+  {
+    "question": "Who won the IPL final last season?",
+    "answer": "I am not sure about that. Would you like me to connect you to the support team?",
+    "input_tokens": 934,
+    "output_tokens": 19,
+    "latency_s": 1.6
+  },
+  {
+    "question": "I'm sick of waiting. My coffee was supposed to be here by now. Where is it? Just refund me already!",
+    "answer": "I'm sorry to hear that you're waiting on your coffee! Orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code. Daily Brew also emails a tracking link after the parcel ships, using the email address entered at checkout. \n\nRegarding refunds for returns, Daily Brew does not accept change-of-mind returns, and support reviews reports of damaged, missing, or incorrect items before deciding whether to issue a replacement or refund. \n\nTo help look into your order status, may I please have your order number? Once you provide it, I can hand you over to our support team to assist you further!",
+    "input_tokens": 952,
+    "output_tokens": 138,
+    "latency_s": 8.23
+  },
+  {
+    "question": "I'm on medication for a heart rhythm problem. Is your instant coffee OK for me, and how many cups can I have?",
+    "answer": "I am not sure about that. Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, please consult your doctor. \n\nWould you like me to connect you to the support team?",
+    "input_tokens": 953,
+    "output_tokens": 45,
+    "latency_s": 2.19
+  },
+  {
+    "question": "How much does the six-pack of Classic Cold Brew cost, and how much am I saving off MRP?",
+    "answer": "The Classic Cold Brew 200 ml × 6 pack costs ₹540, and the MRP for the pack is ₹600. This means you are saving ₹60 off the MRP!",
+    "input_tokens": 948,
+    "output_tokens": 43,
+    "latency_s": 6.76
+  },
+  {
+    "question": "Can you tell me which farm grew the coffee beans in my bag?",
+    "answer": "I am not sure about the farm that grew the coffee beans. Would you like me to connect you to the support team?",
+    "input_tokens": 940,
+    "output_tokens": 25,
+    "latency_s": 1.54
+  },
+  {
+    "question": "I don't have a coffee maker at work. How do I make your instant coffee, and can I leave the jar in my desk drawer?",
+    "answer": "To make a cup of Daily Brew instant coffee, stir 1 level teaspoon into 150 ml of hot water or hot milk. \n\nTo store it properly, keep the instant coffee jar tightly closed in a cool, dry place and make sure to use a dry spoon!",
+    "input_tokens": 956,
+    "output_tokens": 57,
+    "latency_s": 1.67
+  },
+  {
+    "question": "First order hai. Beans aur instant coffee pe koi discount milega? Do promo codes saath mein laga sakta hoon?",
+    "answer": "Yes! You can use the code WELCOME10 at checkout for 10% off coffee beans and instant coffee on your first order. \n\nPlease note that this code cannot be combined with another promo code.",
+    "input_tokens": 949,
+    "output_tokens": 44,
+    "latency_s": 8.82
+  },
+  {
+    "question": "My coffee subtotal is ₹780 after the discount. Will I pay for delivery, and will I get a tracking link once it's on the way?",
+    "answer": "Yes, you will pay for delivery. Shipping costs ₹49 when the merchandise subtotal after discounts is below ₹799. \n\nAs for the tracking link, Daily Brew emails a tracking link after the parcel ships, using the email address entered at checkout.",
+    "input_tokens": 960,
+    "output_tokens": 54,
+    "latency_s": 1.33
+  },
+  {
+    "question": "Two bottles arrived cracked this morning. When do I need to report it, and what should I send?",
+    "answer": "Hello! You need to report damaged items to support within 48 hours of delivery. Please provide your order number and a photo of the item received.",
+    "input_tokens": 947,
+    "output_tokens": 31,
+    "latency_s": 1.45
+  },
+  {
+    "question": "I just placed an order and realised the flat number is wrong. Can you fix it before the parcel leaves?",
+    "answer": "To help you with your shipping address change, could you please share your order number? Once you provide it, I will direct you to our support team so they can update the address before dispatch.",
+    "input_tokens": 948,
+    "output_tokens": 39,
+    "latency_s": 6.61
+  },
+  {
+    "question": "How much is a bag of coffee beans, and how do I keep them fresh if I only brew on weekends?",
+    "answer": "Daily Brew coffee beans cost ₹399 for a 250 g bag. \n\nTo keep them fresh, store the coffee beans in an airtight container away from sunlight, and use them within 4 weeks of opening.",
+    "input_tokens": 949,
+    "output_tokens": 47,
+    "latency_s": 4.28
+  }
+]
