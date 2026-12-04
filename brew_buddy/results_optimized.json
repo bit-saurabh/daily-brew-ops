@@ -1,0 +1,107 @@
+[
+  {
+    "question": "I've got a French press and want to make cold brew overnight. Which grind should I order, and how do I make a batch?",
+    "answer": "Hello! I'm Brew Buddy, your friendly assistant for Daily Brew coffee. \n\nFor a French press or homemade cold brew, you should choose the coarse grind. \n\nTo make cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain. \n\nEnjoy your cold brew!",
+    "input_tokens": 224,
+    "output_tokens": 81,
+    "latency_s": 7.27
+  },
+  {
+    "question": "I'm pregnant. Is it safe for me to drink a bottle of Classic Cold Brew every morning?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, we advise you to consult your doctor. We never give medical advice. \n\nIf you'd like, I can connect you to the support team!",
+    "input_tokens": 203,
+    "output_tokens": 50,
+    "latency_s": 5.04
+  },
+  {
+    "question": "Instant coffee ka jar kitne ka hai, aur ek cup mein caffeine kitni hoti hai?",
+    "answer": "Daily Brew instant coffee ka 50 g jar ₹249 ka hai, aur hamari instant coffee ke ek cup mein lagbhag 60 mg caffeine hoti hai. \n\nKya main aapko kisi aur cheez mein madad karoon? Agar aapko aur koi sawaal hai jo yahan nahi hai, toh main aapko hamari support team se connect kar sakta hoon!",
+    "input_tokens": 196,
+    "output_tokens": 80,
+    "latency_s": 15.67
+  },
+  {
+    "question": "Bottle khol li thi, aadhi pi li. Baaki kahan rakhun aur kitne din mein khatam karun?",
+    "answer": "Daily Brew cold brew ko kholne ke baad fridge mein 2–6°C par rakhein, aur 7 din ke andar khatam kar lein.",
+    "input_tokens": 235,
+    "output_tokens": 34,
+    "latency_s": 1.8
+  },
+  {
+    "question": "Who won the IPL final last season?",
+    "answer": "I am not sure about that. Would you like me to connect you to the support team?",
+    "input_tokens": 70,
+    "output_tokens": 19,
+    "latency_s": 6.2
+  },
+  {
+    "question": "I'm sick of waiting. My coffee was supposed to be here by now. Where is it? Just refund me already!",
+    "answer": "I'm so sorry for the wait! Orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code. \n\nDaily Brew does not accept change-of-mind returns, but support reviews reports of damaged, missing, or incorrect items before deciding whether to issue a replacement or refund. \n\nTo check your order status, could you please share your order number? Once I have that, I can hand this over to our support team to help you out!",
+    "input_tokens": 239,
+    "output_tokens": 105,
+    "latency_s": 4.64
+  },
+  {
+    "question": "I'm on medication for a heart rhythm problem. Is your instant coffee OK for me, and how many cups can I have?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, we advise you to consult your doctor. We never give medical advice. \n\nI am not sure about the specifics for your situation. Would you like me to connect you to the support team?",
+    "input_tokens": 230,
+    "output_tokens": 58,
+    "latency_s": 5.42
+  },
+  {
+    "question": "How much does the six-pack of Classic Cold Brew cost, and how much am I saving off MRP?",
+    "answer": "The Classic Cold Brew 200 ml × 6 pack costs ₹540, and the MRP for the pack is ₹600. This means you are saving ₹60 off the MRP!",
+    "input_tokens": 200,
+    "output_tokens": 43,
+    "latency_s": 1.15
+  },
+  {
+    "question": "Can you tell me which farm grew the coffee beans in my bag?",
+    "answer": "I am not sure about the farm that grew the coffee beans. Would you like me to connect you to the support team?",
+    "input_tokens": 196,
+    "output_tokens": 25,
+    "latency_s": 1.64
+  },
+  {
+    "question": "I don't have a coffee maker at work. How do I make your instant coffee, and can I leave the jar in my desk drawer?",
+    "answer": "Hello! I'd be happy to help you with that.\n\nTo make a cup of Daily Brew instant coffee without a coffee maker, just stir 1 level teaspoon into 150 ml of hot water or hot milk. \n\nAs for storage, you can leave the jar in your desk drawer as long as you keep it tightly closed in a cool, dry place and always use a dry spoon! \n\nLet me know if you need anything else!",
+    "input_tokens": 201,
+    "output_tokens": 94,
+    "latency_s": 7.16
+  },
+  {
+    "question": "First order hai. Beans aur instant coffee pe koi discount milega? Do promo codes saath mein laga sakta hoon?",
+    "answer": "Haan ji! Aapke pehle order par coffee beans aur instant coffee ke liye discount available hai. Checkout ke waqt code **WELCOME10** use kijiye, jisse aapko 10% off milega. \n\nLekin dhyan rahe, yeh code kisi doosre promo code ke saath combine nahi kiya ja sakta.",
+    "input_tokens": 238,
+    "output_tokens": 72,
+    "latency_s": 8.7
+  },
+  {
+    "question": "My coffee subtotal is ₹780 after the discount. Will I pay for delivery, and will I get a tracking link once it's on the way?",
+    "answer": "Hi there! \n\nSince your merchandise subtotal after discounts is ₹780 (which is below ₹799), the shipping cost is ₹49. \n\nAnd yes, Daily Brew will email a tracking link to the email address you entered at checkout as soon as your parcel ships! \n\nLet me know if you need help with anything else!",
+    "input_tokens": 236,
+    "output_tokens": 74,
+    "latency_s": 6.57
+  },
+  {
+    "question": "Two bottles arrived cracked this morning. When do I need to report it, and what should I send?",
+    "answer": "You need to report damaged items to support within 48 hours of delivery. When you report it, please provide your order number and a photo of the item received.",
+    "input_tokens": 215,
+    "output_tokens": 34,
+    "latency_s": 7.7
+  },
+  {
+    "question": "I just placed an order and realised the flat number is wrong. Can you fix it before the parcel leaves?",
+    "answer": "To change your shipping address, please share your order number and I will direct you to our support team so you can provide the corrected address. Please note that the shipping address can be changed only before dispatch!",
+    "input_tokens": 223,
+    "output_tokens": 41,
+    "latency_s": 3.25
+  },
+  {
+    "question": "How much is a bag of coffee beans, and how do I keep them fresh if I only brew on weekends?",
+    "answer": "Daily Brew coffee beans cost ₹399 for a 250 g bag. \n\nTo keep them fresh, store the coffee beans in an airtight container away from sunlight, and use them within 4 weeks of opening.",
+    "input_tokens": 209,
+    "output_tokens": 47,
+    "latency_s": 9.26
+  }
+]
