@@ -237,3 +237,73 @@ Full baseline benchmarking is pending the evaluation dataset.
 The AI session transcripts associated with project development will be maintained in the ai-logs/ directory.
 
 This document will be updated as implementation, testing, and code review progress.
+
+## 6. Milestones 6 and 6.1 Review
+
+### Issue 6: Initial UI Design and Readability
+
+**Milestone:** 6.1 — Streamlit UI Refinement
+
+**Problem:**
+
+The initial AI-generated Streamlit interface was functional, with inconsistent typography, a dominant beige and brown palette, dense tables, and small chart labels.
+
+**How I identified it:**
+
+Manual browser use and PDF exports of all three application sections revealed the readability and consistency issues.
+
+**Correction:**
+
+The refinement standardized typography with bundled Source Sans, introduced neutral light and dark themes with teal accents, improved table readability, aligned the overview metrics, and redesigned the benchmark charts for clearer comparison.
+
+**Verification:**
+
+All 143 offline tests passed after the refinement. All three application sections were visually checked in Chrome in both themes.
+
+**Status:** Fixed and verified.
+
+**What I learned:**
+
+Browser and print review can reveal readability problems that functional tests do not cover.
+
+### Issue 7: Stale Chart Tooltip During Printing
+
+**Milestone:** 6.1 — Streamlit UI Refinement
+
+**Problem:**
+
+PDF exports of unrelated application sections included stray chart metric names, numerical values, and series labels.
+
+**How I identified it:**
+
+I supplied the PDF exports for review. Codex found the stray text and reproduced it in Chrome by hovering over a benchmark bar and navigating to another section. A stale Vega tooltip remained in the accessibility tree and appeared in print preview.
+
+**Correction:**
+
+The revised charts remove the floating tooltip and retain the exact numerical values in the benchmark table.
+
+**Verification:**
+
+A subsequent Chrome print check confirmed that the stray text was absent.
+
+**Status:** Fixed and verified in Chrome.
+
+### Decision 2: Do Not Assume Missing Shipment Dates
+
+**AI suggestion:**
+
+An earlier AI suggestion proposed using created_at + 1 day as the assumed shipment timestamp for the original sample orders.
+
+**Human-approved decision:**
+
+I approved keeping the original shipment timestamps unknown. Synthetic orders have explicitly generated shipment timestamps where applicable.
+
+**Reasoning:**
+
+Order creation time does not establish when an order was shipped. An inferred date could incorrectly flag an order as delayed. Preserving unknown values protects data integrity and makes incomplete operational information visible.
+
+**Verification:**
+
+DB10231 is displayed separately as a shipped order with unknown shipment age. The offline tests verify that it is excluded from confirmed delayed shipments.
+
+**Status:** Implemented and verified offline.

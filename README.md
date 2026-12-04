@@ -1,3 +1,34 @@
+# Daily Brew Ops
+
+From the repository root, set up a Python 3.11+ virtual environment and install the dependencies, including Streamlit. The commands below use Windows Command Prompt.
+
+```cmd
+python -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+```
+
+These commands prepare the support snapshot on a fresh checkout.
+
+```cmd
+python -m support_tool.generate_data
+python -m support_tool.database
+```
+
+If the demo CSVs are already present, only the database initializer is needed. It replaces the local snapshot when run explicitly. The app reads the existing database on each Support Desk rerun.
+
+Launch the app from the same directory.
+
+```cmd
+python -m streamlit run app.py
+```
+
+- **Support Desk** opens by default and works offline. It shows order and ticket totals, customer order history, open tickets, and operational flags. All timestamps are IST. The fixed demo reference time is **December 4, 2026, 12:00 PM IST (UTC+05:30)**.
+- **Benchmark Dashboard** works offline. It reads the saved Part B results and manual grades, compares token use, latency and estimated paid-tier costs, and shows the recorded answers by question.
+- **Brew Buddy** defaults to Optimized mode. For live answers, copy `.env.example` to `.env` at the repository root, set `GEMINI_API_KEY`, and set `GEMINI_MODEL` (the benchmark used `gemini-3.5-flash-lite`). A Gemini request happens only when you click **Generate answer** with a nonempty question. The response shows token usage, end-to-end latency and an estimate at the benchmark model's standard paid-tier rates.
+
+Search for Asha using `9876500011`, `DB10231`, or `DL883201`. Each lookup shows `DB10233` first and `DB10231` second. The shipment age for `DB10231` is unknown. Select ticket `T501` for the packed-order suggestion or `T502` for the returned-order suggestion. Edit the reply in the text area and click outside it to apply the changes. Drafts are kept separately for each ticket within the session. Use **Copy current reply** to copy the applied draft, or **Reset to original suggestion** to restore the backend's suggestion. The copied text can be pasted into your support channel.
+
 # Part B — Brew Buddy
 
 ## Architecture
