@@ -1,0 +1,151 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,0000000001,2026-12-04T11:52:40,email,Where can I find the tracking number?,open
+T504,0000000001,2026-12-04T11:25:51,email,Where can I find the tracking number?,open
+T505,0000000001,2026-12-04T11:15:11,whatsapp,Can someone check my delivery status?,closed
+T506,0000000002,2026-12-04T06:00:57,email,Where can I find the tracking number?,open
+T507,0000000002,2026-12-04T09:55:45,email,Could you share an update on my order?,open
+T508,0000000002,2026-12-04T08:13:17,email,Where can I find the tracking number?,open
+T509,0000000002,2026-12-04T11:42:22,email,Could you share an update on my order?,closed
+T510,0000000003,2026-12-04T09:24:22,whatsapp,Where can I find the tracking number?,open
+T511,0000000003,2026-12-04T08:26:26,whatsapp,Can someone check my delivery status?,closed
+T512,0000000221,2026-11-23T03:55:19,email,Could you help me locate my order?,open
+T513,0000000222,2026-11-24T07:50:46,whatsapp,Could you help me locate my order?,open
+T514,0000000223,2026-12-01T13:08:52,email,Could you help me locate my order?,open
+T515,0000000094,2026-12-04T07:53:25,email,Where can I find the tracking number?,closed
+T516,0000000023,2026-11-30T10:14:20,whatsapp,Can someone check my delivery status?,open
+T517,0000000132,2026-12-03T13:21:00,email,Can someone check my delivery status?,open
+T518,0000000110,2026-12-03T15:37:23,email,Please help me find my order details.,closed
+T519,0000000129,2026-12-03T16:03:53,whatsapp,Could you share an update on my order?,open
+T520,0000000143,2026-11-27T12:40:33,email,Please help me find my order details.,open
+T521,0000000148,2026-12-03T12:21:06,whatsapp,Where can I find the tracking number?,closed
+T522,0000000059,2026-12-03T08:10:08,whatsapp,Can someone check my delivery status?,closed
+T523,0000000191,2026-12-04T05:36:22,email,Where can I find the tracking number?,open
+T524,0000000019,2026-11-26T14:28:16,whatsapp,Can someone check my delivery status?,closed
+T525,0000000041,2026-12-01T16:40:39,whatsapp,Can someone check my delivery status?,open
+T526,0000000007,2026-12-04T01:45:51,whatsapp,Where can I find the tracking number?,open
+T527,0000000021,2026-12-01T14:40:25,email,Can someone check my delivery status?,open
+T528,0000000027,2026-12-04T02:32:06,whatsapp,Please help me find my order details.,open
+T529,0000000147,2026-12-02T00:54:40,email,Please help me find my order details.,closed
+T530,0000000050,2026-11-29T09:17:58,whatsapp,Could you share an update on my order?,closed
+T531,0000000117,2026-12-03T02:24:36,whatsapp,Please help me find my order details.,closed
+T532,0000000079,2026-12-01T08:05:58,whatsapp,Can someone check my delivery status?,closed
+T533,0000000108,2026-12-03T06:31:56,whatsapp,Please help me find my order details.,open
+T534,0000000057,2026-11-29T17:15:06,email,Where can I find the tracking number?,open
+T535,0000000004,2026-11-28T18:35:22,whatsapp,Could you share an update on my order?,open
+T536,0000000185,2026-12-02T23:46:31,whatsapp,Please help me find my order details.,open
+T537,0000000203,2026-12-03T06:45:15,email,Please help me find my order details.,closed
+T538,0000000198,2026-11-28T22:12:19,whatsapp,Could you share an update on my order?,open
+T539,0000000060,2026-12-03T14:24:48,whatsapp,Can someone check my delivery status?,closed
+T540,0000000198,2026-12-04T10:51:20,email,Where can I find the tracking number?,closed
+T541,0000000074,2026-12-02T11:18:28,email,Can someone check my delivery status?,open
+T542,0000000017,2026-11-29T01:35:17,email,Please help me find my order details.,open
+T543,0000000028,2026-11-30T15:12:18,email,Where can I find the tracking number?,closed
+T544,0000000210,2026-12-03T09:45:34,email,Please help me find my order details.,open
+T545,0000000153,2026-12-04T03:35:23,whatsapp,Can someone check my delivery status?,closed
+T546,0000000176,2026-11-29T22:59:21,email,Where can I find the tracking number?,closed
+T547,0000000194,2026-12-03T07:21:20,email,Could you share an update on my order?,closed
+T548,0000000005,2026-11-28T12:09:39,email,Can someone check my delivery status?,closed
+T549,0000000063,2026-12-03T08:47:18,whatsapp,Where can I find the tracking number?,closed
+T550,0000000069,2026-12-02T01:15:40,email,Where can I find the tracking number?,closed
+T551,0000000134,2026-12-02T07:33:43,email,Could you share an update on my order?,closed
+T552,0000000059,2026-12-02T20:30:47,whatsapp,Can someone check my delivery status?,closed
+T553,0000000157,2026-12-03T15:09:15,email,Where can I find the tracking number?,closed
+T554,0000000192,2026-11-24T07:21:56,whatsapp,Could you share an update on my order?,closed
+T555,0000000086,2026-12-03T01:16:49,email,Please help me find my order details.,open
+T556,0000000201,2026-12-01T13:51:06,email,Could you share an update on my order?,closed
+T557,0000000151,2026-11-26T00:37:49,whatsapp,Can someone check my delivery status?,open
+T558,0000000139,2026-12-01T00:07:59,whatsapp,Where can I find the tracking number?,closed
+T559,0000000005,2026-11-25T20:10:53,whatsapp,Where can I find the tracking number?,closed
+T560,0000000095,2026-12-03T08:11:04,email,Could you share an update on my order?,closed
+T561,0000000217,2026-12-03T18:15:27,email,Could you share an update on my order?,open
+T562,0000000219,2026-12-03T11:48:58,whatsapp,Could you share an update on my order?,closed
+T563,0000000029,2026-12-03T21:14:42,whatsapp,Can someone check my delivery status?,closed
+T564,0000000025,2026-11-30T04:19:16,whatsapp,Please help me find my order details.,closed
+T565,0000000033,2026-12-02T05:15:29,email,Where can I find the tracking number?,closed
+T566,0000000106,2026-12-03T21:44:37,email,Could you share an update on my order?,open
+T567,0000000013,2026-12-03T16:58:42,whatsapp,Please help me find my order details.,closed
+T568,0000000212,2026-12-03T01:28:21,email,Please help me find my order details.,closed
+T569,0000000015,2026-12-04T11:21:17,email,Where can I find the tracking number?,open
+T570,0000000128,2026-12-03T22:47:55,whatsapp,Can someone check my delivery status?,open
+T571,0000000079,2026-12-03T21:21:00,whatsapp,Please help me find my order details.,closed
+T572,0000000104,2026-12-03T22:22:07,email,Please help me find my order details.,closed
+T573,0000000136,2026-11-25T09:27:06,whatsapp,Could you share an update on my order?,closed
+T574,0000000126,2026-12-03T14:57:15,whatsapp,Where can I find the tracking number?,open
+T575,0000000203,2026-12-03T00:27:06,email,Where can I find the tracking number?,closed
+T576,0000000186,2026-12-03T12:18:22,email,Please help me find my order details.,open
+T577,0000000203,2026-12-03T08:41:20,whatsapp,Could you share an update on my order?,closed
+T578,0000000009,2026-12-03T09:49:47,whatsapp,Please help me find my order details.,closed
+T579,0000000038,2026-12-03T22:44:36,email,Where can I find the tracking number?,closed
+T580,0000000026,2026-12-01T08:36:49,email,Could you share an update on my order?,closed
+T581,0000000025,2026-11-21T18:43:00,email,Please help me find my order details.,open
+T582,0000000086,2026-11-30T02:45:39,whatsapp,Could you share an update on my order?,open
+T583,0000000017,2026-11-28T10:19:08,email,Where can I find the tracking number?,open
+T584,0000000151,2026-12-01T19:13:15,email,Could you share an update on my order?,closed
+T585,0000000111,2026-12-03T05:46:55,email,Could you share an update on my order?,closed
+T586,0000000105,2026-12-03T04:30:08,whatsapp,Please help me find my order details.,closed
+T587,0000000096,2026-12-04T00:23:01,whatsapp,Please help me find my order details.,open
+T588,0000000127,2026-12-03T11:14:19,whatsapp,Please help me find my order details.,open
+T589,0000000115,2026-11-28T13:10:53,email,Could you share an update on my order?,closed
+T590,0000000082,2026-11-28T18:34:09,whatsapp,Where can I find the tracking number?,open
+T591,0000000131,2026-12-03T02:28:22,email,Can someone check my delivery status?,closed
+T592,0000000213,2026-12-01T14:52:39,email,Please help me find my order details.,open
+T593,0000000155,2026-12-03T22:37:08,email,Can someone check my delivery status?,closed
+T594,0000000067,2026-11-23T19:13:15,email,Please help me find my order details.,closed
+T595,0000000061,2026-11-26T21:17:37,whatsapp,Please help me find my order details.,closed
+T596,0000000090,2026-12-04T07:54:04,whatsapp,Please help me find my order details.,closed
+T597,0000000007,2026-12-03T15:33:20,email,Could you share an update on my order?,closed
+T598,0000000088,2026-12-02T20:31:42,email,Can someone check my delivery status?,closed
+T599,0000000209,2026-12-03T16:58:26,whatsapp,Where can I find the tracking number?,closed
+T600,0000000173,2026-12-01T20:01:28,email,Could you share an update on my order?,open
+T601,0000000098,2026-11-30T19:55:39,whatsapp,Can someone check my delivery status?,closed
+T602,0000000213,2026-12-03T09:02:50,whatsapp,Where can I find the tracking number?,closed
+T603,0000000174,2026-11-30T04:35:34,email,Where can I find the tracking number?,open
+T604,0000000211,2026-11-30T13:35:22,email,Where can I find the tracking number?,closed
+T605,0000000194,2026-12-02T17:22:37,whatsapp,Can someone check my delivery status?,open
+T606,0000000069,2026-12-04T02:34:53,whatsapp,Could you share an update on my order?,closed
+T607,0000000023,2026-11-30T08:36:51,whatsapp,Please help me find my order details.,closed
+T608,0000000070,2026-12-02T17:31:41,whatsapp,Where can I find the tracking number?,closed
+T609,0000000185,2026-12-03T13:56:34,whatsapp,Can someone check my delivery status?,closed
+T610,0000000105,2026-12-01T19:33:59,whatsapp,Where can I find the tracking number?,closed
+T611,0000000088,2026-11-30T04:33:18,email,Can someone check my delivery status?,closed
+T612,0000000209,2026-12-02T04:21:11,whatsapp,Where can I find the tracking number?,open
+T613,0000000075,2026-12-04T03:23:01,whatsapp,Could you share an update on my order?,open
+T614,0000000151,2026-11-23T02:40:59,whatsapp,Please help me find my order details.,closed
+T615,0000000027,2026-12-01T23:19:31,whatsapp,Where can I find the tracking number?,closed
+T616,0000000205,2026-12-02T16:24:38,whatsapp,Where can I find the tracking number?,closed
+T617,0000000108,2026-12-03T03:41:04,whatsapp,Could you share an update on my order?,closed
+T618,0000000157,2026-11-27T09:18:23,email,Could you share an update on my order?,open
+T619,0000000180,2026-12-04T10:48:11,email,Can someone check my delivery status?,closed
+T620,0000000154,2026-11-23T05:09:14,email,Please help me find my order details.,closed
+T621,0000000084,2026-12-02T09:05:03,whatsapp,Could you share an update on my order?,closed
+T622,0000000190,2026-12-03T03:04:12,email,Could you share an update on my order?,closed
+T623,0000000032,2026-12-02T21:05:57,whatsapp,Please help me find my order details.,closed
+T624,0000000200,2026-12-03T05:56:53,whatsapp,Please help me find my order details.,open
+T625,0000000103,2026-12-04T00:54:38,whatsapp,Can someone check my delivery status?,closed
+T626,0000000084,2026-12-01T16:37:14,email,Where can I find the tracking number?,open
+T627,0000000072,2026-12-01T20:47:30,whatsapp,Where can I find the tracking number?,open
+T628,0000000038,2026-12-03T18:40:15,whatsapp,Could you share an update on my order?,closed
+T629,0000000103,2026-12-03T15:11:36,email,Could you share an update on my order?,open
+T630,0000000138,2026-12-01T22:24:15,email,Where can I find the tracking number?,closed
+T631,0000000122,2026-12-01T17:44:21,email,Can someone check my delivery status?,closed
+T632,0000000029,2026-12-02T01:56:03,whatsapp,Where can I find the tracking number?,closed
+T633,0000000167,2026-12-03T20:17:39,email,Where can I find the tracking number?,closed
+T634,0000000055,2026-12-02T21:28:39,whatsapp,Please help me find my order details.,closed
+T635,0000000100,2026-12-03T15:37:30,email,Where can I find the tracking number?,closed
+T636,0000000108,2026-12-04T02:28:35,whatsapp,Please help me find my order details.,closed
+T637,0000000197,2026-11-21T13:08:08,whatsapp,Could you share an update on my order?,closed
+T638,0000000161,2026-11-21T18:43:31,whatsapp,Please help me find my order details.,closed
+T639,0000000207,2026-12-04T03:36:22,whatsapp,Please help me find my order details.,open
+T640,0000000055,2026-12-02T09:43:34,whatsapp,Where can I find the tracking number?,closed
+T641,0000000159,2026-12-03T04:15:14,whatsapp,Please help me find my order details.,closed
+T642,0000000083,2026-12-04T08:46:15,whatsapp,Could you share an update on my order?,closed
+T643,0000000180,2026-12-03T07:13:09,whatsapp,Please help me find my order details.,open
+T644,0000000069,2026-12-02T14:24:23,email,Could you share an update on my order?,closed
+T645,0000000049,2026-12-03T11:28:42,whatsapp,Please help me find my order details.,closed
+T646,0000000145,2026-12-02T11:08:13,email,Could you share an update on my order?,open
+T647,0000000076,2026-12-04T02:40:04,email,Please help me find my order details.,closed
+T648,0000000070,2026-11-25T08:16:35,email,Could you share an update on my order?,closed
+T649,0000000177,2026-12-02T12:18:04,email,Where can I find the tracking number?,closed
+T650,0000000136,2026-11-24T22:12:47,whatsapp,Could you share an update on my order?,closed

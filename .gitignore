@@ -62,6 +62,10 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
+# Daily Brew support database and SQLite sidecar files
+/support_tool/data/*.sqlite3
+/support_tool/data/*.sqlite3-*
+
 # Flask stuff:
 instance/
 .webassets-cache

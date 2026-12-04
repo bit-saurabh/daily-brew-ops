@@ -85,3 +85,35 @@ With one run per version at the model's default temperature, 14/15 vs. 14/15 mea
 - The knowledge base has 20 entries, which limits what the measurements establish about larger-scale cost savings. Any projection to a larger KB is an extrapolation.
 - Lexical BM25 can miss Hinglish spelling variants and semantic paraphrases. Medical-policy inclusion depends on recognizing medical intent.
 - Some normalization and retrieval rules were influenced by the development questions. The supplementary validation results remain the first-pass measurements, with no further tuning based on those results.
+
+# Part C — Support operations backend
+
+## Run the demo
+
+From the repository root, run these commands with Python 3.11 or later. On Windows, `.venv\Scripts\python.exe` can be used in place of `python`.
+
+```cmd
+python -m support_tool.generate_data
+python -m support_tool.database
+```
+
+The generator writes `support_tool/data/orders.csv` and `support_tool/data/tickets.csv`. The initializer replaces the demo data in `support_tool/data/support.sqlite3` in one transaction. Ordinary lookups use the existing database. The initializer accepts `--database` and `--data-dir` for a separate snapshot.
+
+## Data and shipment timing
+
+The generator uses seed `20261204` and the fixed demo time **December 4, 2026, 12:00 PM IST (UTC+05:30)**. CSV and SQLite timestamps use offset-free ISO 8601 local IST to the second. Shipment-age calculations take an explicit `as_of`. Offset-aware datetimes are converted to IST, and offset-free datetimes are interpreted as IST.
+
+The supplied orders and tickets come first, and their customer histories are preserved. Generated customers use fictional numbered names and zero-prefixed demo phone numbers. Orders use Indian PIN codes and courier names. Totals use integer rupees and the catalog prices of ₹540 for a Cold Brew 6-pack, ₹399 for Beans 250g, and ₹249 for Instant Coffee. The generated cases include older delayed orders followed by newer packed orders, different open-ticket counts, and tickets without orders.
+
+`shipped_at` is appended to `orders.csv`. Synthetic shipment timestamps fall after order creation and at or before the demo reference time. Packed orders and all four original orders have blank shipment timestamps. An active delay requires status `shipped`, a known `shipped_at`, and an age **strictly greater than seven days**. `DB10231` is reported separately because its shipment date is unknown. Open-ticket replies use the latest order in the snapshot and use `as_of` to assess its shipment age.
+
+The initialized snapshot contains **1,000 orders** for **223 customers** (129 packed, 207 shipped, 593 delivered, 71 returned) and **150 tickets** from **111 customers** (56 open, 94 closed). There are **226 distinct phone numbers** across both tables and **3 open tickets without a matching order**. At the demo timestamp, there are **18 confirmed delayed shipments**, **1 shipped order of unknown age**, and **4 customers with multiple open tickets**.
+
+## SQLite schema and query plans
+
+- `orders` stores the order ID, customer phone and name, creation and shipment timestamps, status, courier, AWB, PIN code, items, and integer total. `order_id` is the primary key. A partial unique index covers nonempty AWBs. Composite indexes cover `(customer_phone, created_at DESC, order_id DESC)` and `(status, shipped_at, order_id)`.
+- `tickets` stores the ticket ID, customer phone, timestamp, channel, message, and status. `ticket_id` is the primary key. The `(status, customer_phone)` index supports filtering and grouping open tickets. Tickets can exist for a phone with no order. Identifiers, phone numbers, and PIN codes are stored as text. Blank courier, AWB, and shipment fields become SQL `NULL`.
+
+On the demo data with SQLite 3.49.1, `EXPLAIN QUERY PLAN` showed that phone lookups use the customer-and-date index. Order-ID and AWB lookups resolve the customer through the primary key and partial AWB index, respectively, then use the same customer index to read the history in order. Both shipment flags use the status-and-shipment-date index. Multiple-open-ticket counts use a covering index on ticket status and customer phone. The open-ticket reply query uses indexed latest-order lookups and a temporary B-tree to sort the resulting tickets by creation time and ID.
+
+At 100,000 orders, the same B-tree indexes can seek directly to an order ID, AWB, or customer's order range. Returning a history then depends on the number of orders for that customer, and shipment flags can read the relevant status and date range. This is an architectural expectation based on the indexes.
