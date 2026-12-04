@@ -1,0 +1,253 @@
+{
+  "execution_date_ist": "2026-12-04",
+  "dataset": {
+    "orders": 100000,
+    "distinct_customers": 15387,
+    "tickets": 0,
+    "seed": 20261204
+  },
+  "environment": {
+    "python_version": "3.13.4",
+    "sqlite_version": "3.49.1",
+    "operating_system": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300"
+    },
+    "hardware": {
+      "architecture": "AMD64",
+      "processor": "Intel64 Family 6 Model 166 Stepping 0, GenuineIntel",
+      "logical_cpu_count": 12
+    }
+  },
+  "methodology": {
+    "cache": "Warm-cache local benchmark",
+    "workload": "Seeded sample of up to 100 distinct customers with at least one AWB, covering every eligible history size. Each configuration cycles through the same shuffled identifier list.",
+    "distinct_customers_in_workload": 100,
+    "workload_history_size_counts": {
+      "1": 10,
+      "2": 9,
+      "3": 14,
+      "4": 5,
+      "5": 10,
+      "6": 3,
+      "7": 9,
+      "8": 7,
+      "9": 6,
+      "10": 7,
+      "11": 12,
+      "12": 8
+    },
+    "warm_up_queries_per_search_and_configuration": 100,
+    "verification": "Full returned histories matched row for row in order during warm-up.",
+    "measured_queries_per_search_and_configuration": 100,
+    "total_measured_queries": 600,
+    "timed_interval": "perf_counter_ns around each production search, including normalization, SQL execution, sorting when needed, and fetching all SQLite rows. Data generation, CSV import, index setup, opening connections, query plans, and warm-up are outside the timed interval.",
+    "configuration_order": "The first configuration alternates for each pair of equivalent lookups.",
+    "percentile": "Nearest rank: sort n samples ascending and select one-based rank ceil(0.95 * n) for P95.",
+    "comparison": "Speedup is B median / A median. Reduction is 100 * (B median - A median) / B median."
+  },
+  "index_configurations": {
+    "indexed": {
+      "retained": [
+        "orders_awb_idx",
+        "orders_customer_created_idx",
+        "orders_status_shipped_idx",
+        "sqlite_autoindex_orders_1",
+        "sqlite_autoindex_tickets_1",
+        "tickets_status_customer_idx"
+      ],
+      "removed": []
+    },
+    "secondary_indexes_removed": {
+      "retained": [
+        "orders_status_shipped_idx",
+        "sqlite_autoindex_orders_1",
+        "sqlite_autoindex_tickets_1",
+        "tickets_status_customer_idx"
+      ],
+      "removed": [
+        "orders_awb_idx",
+        "orders_customer_created_idx"
+      ]
+    }
+  },
+  "query_plans": {
+    "phone": {
+      "indexed": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 62,
+          "detail": "SEARCH orders USING INDEX orders_customer_created_idx (customer_phone=?)"
+        }
+      ],
+      "secondary_indexes_removed": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN orders"
+        },
+        {
+          "id": 21,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ]
+    },
+    "order_id": {
+      "indexed": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 62,
+          "detail": "SEARCH orders USING INDEX orders_customer_created_idx (customer_phone=?)"
+        },
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 0,
+          "detail": "SCALAR SUBQUERY 1"
+        },
+        {
+          "id": 12,
+          "parent": 7,
+          "notused": 39,
+          "detail": "SEARCH orders USING INDEX sqlite_autoindex_orders_1 (order_id=?)"
+        }
+      ],
+      "secondary_indexes_removed": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN orders"
+        },
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 0,
+          "detail": "SCALAR SUBQUERY 1"
+        },
+        {
+          "id": 13,
+          "parent": 8,
+          "notused": 39,
+          "detail": "SEARCH orders USING INDEX sqlite_autoindex_orders_1 (order_id=?)"
+        },
+        {
+          "id": 38,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ]
+    },
+    "awb": {
+      "indexed": [
+        {
+          "id": 4,
+          "parent": 0,
+          "notused": 62,
+          "detail": "SEARCH orders USING INDEX orders_customer_created_idx (customer_phone=?)"
+        },
+        {
+          "id": 7,
+          "parent": 0,
+          "notused": 0,
+          "detail": "SCALAR SUBQUERY 1"
+        },
+        {
+          "id": 12,
+          "parent": 7,
+          "notused": 45,
+          "detail": "SEARCH orders USING INDEX orders_awb_idx (awb=?)"
+        }
+      ],
+      "secondary_indexes_removed": [
+        {
+          "id": 3,
+          "parent": 0,
+          "notused": 216,
+          "detail": "SCAN orders"
+        },
+        {
+          "id": 8,
+          "parent": 0,
+          "notused": 0,
+          "detail": "SCALAR SUBQUERY 1"
+        },
+        {
+          "id": 12,
+          "parent": 8,
+          "notused": 216,
+          "detail": "SCAN orders"
+        },
+        {
+          "id": 35,
+          "parent": 0,
+          "notused": 0,
+          "detail": "USE TEMP B-TREE FOR ORDER BY"
+        }
+      ]
+    }
+  },
+  "timings": {
+    "phone": {
+      "indexed": {
+        "measured_queries": 100,
+        "mean_ms": 0.404417,
+        "median_ms": 0.4,
+        "p95_ms": 0.5461
+      },
+      "secondary_indexes_removed": {
+        "measured_queries": 100,
+        "mean_ms": 17.831201,
+        "median_ms": 17.3562,
+        "p95_ms": 19.7739
+      },
+      "median_speedup_ratio": 43.3905,
+      "median_latency_reduction_percent": 97.69534806005923
+    },
+    "order_id": {
+      "indexed": {
+        "measured_queries": 100,
+        "mean_ms": 0.415868,
+        "median_ms": 0.39385,
+        "p95_ms": 0.5994
+      },
+      "secondary_indexes_removed": {
+        "measured_queries": 100,
+        "mean_ms": 19.136526,
+        "median_ms": 18.30395,
+        "p95_ms": 24.1781
+      },
+      "median_speedup_ratio": 46.474419195125044,
+      "median_latency_reduction_percent": 97.8482786502367
+    },
+    "awb": {
+      "indexed": {
+        "measured_queries": 100,
+        "mean_ms": 0.408006,
+        "median_ms": 0.41605,
+        "p95_ms": 0.5702
+      },
+      "secondary_indexes_removed": {
+        "measured_queries": 100,
+        "mean_ms": 27.302457,
+        "median_ms": 27.7923,
+        "p95_ms": 34.667
+      },
+      "median_speedup_ratio": 66.80038456916236,
+      "median_latency_reduction_percent": 98.50300263022491
+    }
+  },
+  "limitations": [
+    "One local run with synthetic data, one process, and one persistent connection per configuration.",
+    "Successful lookups only for customers with an AWB. History sizes and relative search frequencies are synthetic.",
+    "No intentional cache eviction, concurrency, writes, application startup, or UI rendering.",
+    "Latency varies with result size, sorting, storage, hardware, cache state, and workload."
+  ]
+}

@@ -147,4 +147,28 @@ The initialized snapshot contains **1,000 orders** for **223 customers** (129 pa
 
 On the demo data with SQLite 3.49.1, `EXPLAIN QUERY PLAN` showed that phone lookups use the customer-and-date index. Order-ID and AWB lookups resolve the customer through the primary key and partial AWB index, respectively, then use the same customer index to read the history in order. Both shipment flags use the status-and-shipment-date index. Multiple-open-ticket counts use a covering index on ticket status and customer phone. The open-ticket reply query uses indexed latest-order lookups and a temporary B-tree to sort the resulting tickets by creation time and ID.
 
-At 100,000 orders, the same B-tree indexes can seek directly to an order ID, AWB, or customer's order range. Returning a history then depends on the number of orders for that customer, and shipment flags can read the relevant status and date range. This is an architectural expectation based on the indexes.
+## SQLite scalability at 100,000 orders
+
+On December 4, 2026, a local warm-cache run measured the three production searches on **100,000 orders for 15,387 fictional customers** using seed `20261204`. A seeded sample of 100 customers with at least one AWB covered histories of 1–12 orders. All 300 search identifiers returned identical histories in the same order across the two configurations.
+
+| Search | A mean / median / P95 (ms) | B mean / median / P95 (ms) | Median speedup (B ÷ A) | Median latency reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Phone | 0.404 / 0.400 / 0.546 | 17.831 / 17.356 / 19.774 | 43.39× | 97.70% |
+| Order ID | 0.416 / 0.394 / 0.599 | 19.137 / 18.304 / 24.178 | 46.47× | 97.85% |
+| AWB | 0.408 / 0.416 / 0.570 | 27.302 / 27.792 / 34.667 | 66.80× | 98.50% |
+
+Both temporary databases start with the same records and schema. **A** keeps every index. **B** removes only `orders_customer_created_idx` and the partial unique `orders_awb_idx`. Both retain `orders_status_shipped_idx`, `tickets_status_customer_idx`, and the primary-key indexes `sqlite_autoindex_orders_1` and `sqlite_autoindex_tickets_1`.
+
+- **Phone.** In A, `orders_customer_created_idx` seeks to the matching phone range and supplies the requested `created_at DESC, order_id DESC` order. In B, SQLite scans `orders` for the phone and sorts matches using a temporary B-tree.
+- **Order ID.** Both plans seek directly to the order through `sqlite_autoindex_orders_1` to resolve its phone. A then uses the customer-history index. B still has to scan `orders` for that customer's full history and sort it with a temporary B-tree.
+- **AWB.** A seeks through the partial `orders_awb_idx` to resolve the phone, then uses the customer-history index. B scans `orders` to resolve the AWB and performs another scan for the customer history, followed by a temporary B-tree sort.
+
+Run from the repository root with Python 3.11 or later. The command without options prints JSON to stdout. Use `--orders`, `--seed`, and `--repetitions` to change the workload.
+
+```cmd
+python -m support_tool.benchmark --orders 100000 --seed 20261204 --repetitions 100 --output support_tool/data/benchmark_results.json
+```
+
+The run used Python 3.13.4 and SQLite 3.49.1 on Windows 11 (build 26300) with a 64-bit Intel processor and 12 logical CPUs. The Windows sandbox denied access to its default temp directory, so the run used a writable workspace directory via `TMPDIR`. The benchmark cleans up its temporary CSVs and SQLite databases. Each search used one persistent connection per configuration and warmed both with the same 100 lookups before recording 100 more per configuration, alternating which configuration ran first. The timer includes identifier normalization, SQL execution, and fetching the full history. Dataset generation, CSV loading, index construction, and opening connections happen before timing. P95 uses nearest rank, the sample at one-based position `ceil(0.95 × n)` after sorting. Speedups and reductions use medians before rounding. [Full results and raw query plans](support_tool/data/benchmark_results.json).
+
+Indexed lookups generally seek to relevant keys. Total query time also depends on how many orders are returned, sorting, storage, hardware, and workload. This run covers successful synthetic lookups in one process with warmed caches. It does not measure cold-cache behavior, concurrent traffic, writes, or Streamlit rendering, and it does not guarantee production performance.

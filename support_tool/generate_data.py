@@ -3,6 +3,7 @@
 import argparse
 import csv
 import random
+from collections.abc import Iterable
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -49,10 +50,20 @@ def _demo_phone(customer: int) -> str:
 
 
 def _make_orders(rng: random.Random, reference: datetime) -> list[tuple]:
-    orders = list(ORIGINAL_ORDERS)
+    customers = (
+        number - DELAYED_COUNT if DELAYED_COUNT < number <= DELAYED_COUNT + 3
+        else (number - 1) % CUSTOMER_COUNT + 1
+        for number in range(1, ORDER_COUNT - len(ORIGINAL_ORDERS) + 1)
+    )
+    return [*ORIGINAL_ORDERS, *make_synthetic_orders(rng, reference, customers)]
+
+
+def make_synthetic_orders(
+    rng: random.Random, reference: datetime, customers: Iterable[int]
+) -> Iterable[tuple]:
+    """Generate one order per supplied fictional customer ID."""
     delay_minutes = int(SHIPMENT_DELAY_THRESHOLD.total_seconds() // 60)
-    for number in range(1, ORDER_COUNT - len(ORIGINAL_ORDERS) + 1):
-        customer = (number - 1) % CUSTOMER_COUNT + 1
+    for number, customer in enumerate(customers, start=1):
         shipped = None
         if number <= DELAYED_COUNT:
             status = "shipped"
@@ -60,10 +71,9 @@ def _make_orders(rng: random.Random, reference: datetime) -> list[tuple]:
                 days=rng.randint(1, 11), minutes=rng.randrange(1440)
             )
         elif number <= DELAYED_COUNT + 3:
-            # These customers already have delayed orders. Their latest orders are packed.
-            customer = number - DELAYED_COUNT
+            # These slots give the demo's first three customers newer packed orders.
             status = "packed"
-            created = reference - timedelta(hours=4 + customer)
+            created = reference - timedelta(hours=4 + number - DELAYED_COUNT)
         else:
             status = rng.choices(("packed", "shipped", "delivered", "returned"), (15, 20, 58, 7))[0]
             if status == "packed":
@@ -83,12 +93,11 @@ def _make_orders(rng: random.Random, reference: datetime) -> list[tuple]:
 
         product, price = rng.choice(tuple(PRODUCTS.items()))
         quantity = rng.randint(1, 3)
-        orders.append((
+        yield (
             f"DB{10300 + number}", _demo_phone(customer), f"Demo Customer {customer:03d}",
             created.isoformat(), status, courier, awb, PIN_CODES[(customer - 1) % len(PIN_CODES)],
             f"{product} x{quantity}", price * quantity, shipped_at,
-        ))
-    return orders
+        )
 
 
 def _make_tickets(rng: random.Random, orders: list[tuple], reference: datetime) -> list[tuple]:
@@ -119,7 +128,7 @@ def _make_tickets(rng: random.Random, orders: list[tuple], reference: datetime) 
     return tickets
 
 
-def _write_csv(path: Path, columns: tuple[str, ...], rows: list[tuple]) -> None:
+def _write_csv(path: Path, columns: tuple[str, ...], rows: Iterable[tuple]) -> None:
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(columns)
