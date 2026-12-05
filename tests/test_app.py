@@ -167,13 +167,32 @@ def test_benchmark_loads_saved_measurements_grades_and_answers(app, monkeypatch,
     assert any(after_rows[0]["answer"].strip() == item.value for item in app.markdown)
 
 
-def test_missing_database_does_not_create_one_or_block_other_sections(tmp_path, monkeypatch):
+def test_invalid_evidence_suppresses_cli_and_dashboard_grades(app, tmp_path, monkeypatch, capsys):
+    path = tmp_path / "questions.txt"
+    questions = compare.QUESTIONS_PATH.read_text(encoding="utf-8").splitlines()
+    questions.reverse()
+    path.write_text("\n".join(questions), encoding="utf-8")
+    monkeypatch.setattr(compare, "QUESTIONS_PATH", path)
+    assert compare.main() == 1
+    output = capsys.readouterr()
+    assert "does not match questions.txt" in output.err
+    assert not output.out
+    navigate(app, "Benchmark Dashboard")
+    assert "does not match questions.txt" in app.error[0].value
+    assert not app.metric and not app.dataframe
+
+
+@pytest.mark.parametrize("missing_csv", [False, True])
+def test_missing_database_does_not_create_one_or_block_other_sections(tmp_path, monkeypatch, missing_csv):
     missing = tmp_path / "missing.sqlite3"
     monkeypatch.setattr(config, "DATABASE_PATH", missing)
+    if missing_csv:
+        monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     app = AppTest.from_file(str(APP_PATH)).run()
     assert not app.exception
     assert "support database is missing" in app.warning[0].value
-    assert "python -m support_tool.database" in app.get("code")[0].proto.code_text
+    assert app.get("code")[0].proto.code_text == "python -m support_tool.database"
+    assert any("restore orders.csv and tickets.csv" in info.value for info in app.info) == missing_csv
     navigate(app, "Benchmark Dashboard")
     navigate(app, "Brew Buddy")
     assert not missing.exists()

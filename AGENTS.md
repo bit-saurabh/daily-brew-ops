@@ -1,89 +1,60 @@
-# AGENTS.md: daily-brew-ops
+# Daily Brew Ops engineering instructions
 
-## Project
-Take-home assignment for a fictional D2C coffee brand, "Daily Brew".
-- Part B (mandatory): make the "Brew Buddy" AI assistant cheaper without worse answers, and prove it with real measurements.
-- Part C: internal "Where is my order?" support tool backed by SQLite.
-The assignment PDF is the source of truth. Deadline: 5 Dec 2026, 2 PM IST.
+This take-home for a fictional D2C coffee brand implements mandatory Part B (Brew Buddy) and selected Part C (SQLite support operations). The assignment PDF is the source of truth. The recorded deadline is December 5, 2026 at 2 PM IST. Work only on the requested milestone. The implementation, benchmark inputs, results and grades are frozen for release.
 
-## Structure
-- brew_buddy/   (Part B: supports execution from the repository root or inside this directory)
-  - baseline.py    starter code from the assignment; keep its structure and function names
-  - optimized.py   BM25 retrieval version
-  - retrieval.py, llm_provider.py
-  - kb/            one file per knowledge entry
-  - eval/          questions.txt, expected.md, benchmark.py
-  - results_baseline.json, results_optimized.json
-- support_tool/    Part C (data generator, database, search, replies, flags, UI)
-- tests/
-- ai-logs/         exported AI session transcripts
+## Repository map
 
-## Conventions
-- Python 3.11+. Minimal dependencies: google-genai, rank_bm25, python-dotenv, pytest (streamlit only for the Part C UI).
-- No LangChain, vector databases, Docker, auth, or separate frontend/backend.
-- Baseline and optimized versions must use the same model and generation settings.
-- Temperature is left at the model default. Both implementations must use identical generation settings. The model is configured through GEMINI_MODEL in .env.
-- Token counts must come from actual API response metadata.
-  Latency must be measured locally. Never fabricate or hardcode results.
-- Billable output tokens include candidate output and thinking tokens
-  where applicable, without double counting.
-- Small functions, short comments explaining WHY. Keep code simple enough for a beginner to explain.
-- Synthetic data only, generated with a fixed random seed.
-- Latency (`latency_s`) is measured end to end inside `answer()` using
-  `time.perf_counter()`, starting before KB loading or retrieval and
-  ending after response validation. This is an intentional deviation
-  from the starter's timing logic to ensure a fair comparison between
-  the baseline and optimized versions.
-- API-only latency is used for smoke testing and diagnostics, not as
-  the primary benchmark latency metric.
-- brew_buddy/ is a Python package containing __init__.py.
-  Use conditional imports where needed to support both
-  `python baseline.py` and `python -m brew_buddy.baseline`.
-  Do not remove __init__.py or manually modify sys.path.
+- `app.py` routes the three Streamlit sections. Theme settings live in `.streamlit/config.toml`. Keep presentation in the app, `brew_buddy/dashboard.py` and `support_tool/desk.py`.
+- `brew_buddy/` contains the starter `baseline.py`, `optimized.py`, `retrieval.py`, shared `llm_provider.py` and manual `smoke_test.py`. Keep `__init__.py`. Resolve data paths relative to the module. Preserve package and direct script execution with conditional imports where needed. Never modify `sys.path` as a workaround.
+- `brew_buddy/kb/` holds one file per entry. `eval/` under that package contains `questions.txt`, `expected.md`, `grading.md` and `heldout.md`. The two result JSONs and the offline `compare.py` live directly under `brew_buddy/`.
+- `support_tool/` owns the clock and paths (`config.py`), seeded CSV generation, SQLite initialization, searches, flags and reply templates. `benchmark.py` measures production search functions against temporary databases. `data/` holds the demo CSVs and saved scalability JSON.
+- `tests/` contains the offline suite, including Streamlit AppTest and mocked Gemini calls. `ai-logs/` contains historical exports. Record verified corrections and their provenance in `AI_NOTES.md`.
 
-## Security
-- API credentials live only in the repository root .env file.
-- GEMINI_API_KEY and GEMINI_MODEL are loaded from .env.
-- Never commit .env, print the API key, or expose it in session logs.
-- .env.example must contain placeholders only.
-- Never commit .venv/ or generated Python cache files.
+## Setup and offline commands
 
-## Do NOT
-- Do not rewrite baseline.py from scratch or rename its functions.
-- Do not run the full benchmark (it costs money) without asking first.
-- Do not add features beyond the milestone I give you.
-- Do not invent benchmark numbers, test results, or claims of completed work.
-- Do not install new dependencies without telling me.
+Use Python 3.11+. Run from the repository root. Keep dependencies minimal and tell the user before installing new ones. Use the versions and packages in `requirements.txt`. In Windows Command Prompt:
 
-## How to run
-
-Run all commands from the repository root.
-
-### Initial setup
-```cmd
+```bat
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
 ```
 
-### Offline tests
-```cmd
-.venv\Scripts\python.exe -m pytest -q
+On Linux/macOS use `python3 -m venv .venv` and `. .venv/bin/activate`, then the same pip command. With the environment active:
+
+```sh
+python -m support_tool.database
+python -m streamlit run app.py
+python -m pytest -q
+python -m brew_buddy.compare
 ```
 
-### Manual smoke test
-```cmd
-.venv\Scripts\python.exe -m brew_buddy.smoke_test
+Stop the app or use a second activated terminal for the tests and comparison. Initialization imports the committed CSVs and explicitly replaces the database snapshot in one transaction. UI reruns must open the existing database. For isolated verification use `--database` and `--data-dir`.
+
+`python -m support_tool.generate_data` reproduces the demo CSVs using the fixed defaults. Use `--output-dir` with a temporary destination to verify regeneration. Routine setup uses the committed CSVs.
+
+`python -m support_tool.benchmark --orders 100000 --seed 20261204 --repetitions 100` runs the offline scalability workload and prints JSON. Keep temporary databases outside the submission. Obtain explicit approval before replacing any saved benchmark artifact, including via `--output`.
+
+## Implementation conventions
+
+- Keep functions small and explain non-obvious choices briefly. Use the existing modules and APIs. Keep Streamlit out of the retrieval, provider, comparison, SQL, flag and template logic. No LangChain, vector database, Docker, authentication or separate front/back ends in the frozen implementation.
+- Preserve the baseline starter structure and function names. Baseline and optimized must use the same model, prompt template and generation settings. Leave temperature at the model default. Send the original question.
+- Record token usage from actual API metadata. Include candidate and thinking output once each, and validate the completion before accepting a result. Use `time.perf_counter()` inside each `answer()`, starting before KB loading or retrieval and ending after response validation. API-only timing is for the smoke test and diagnostics. Never fabricate results or claims of verification.
+- Keep the demo synthetic and deterministic (seed `20261204`). Preserve the supplied examples. Use `DEMO_AS_OF` (2026-12-04 12:00:00 IST, UTC+05:30) and explicit `as_of` for age checks. Store ISO 8601 local IST timestamps to seconds. Convert aware inputs to IST and interpret naive inputs as IST.
+- Leave the four supplied orders’ missing shipment dates unknown. Never infer dispatch from creation. Blank optional shipment fields become SQL NULL. A confirmed delay requires status `shipped` and known shipment age strictly over seven days. Report unknown ages separately.
+- Bind SQL values with parameters. Keep table, column and index names internal to fixed schema/query definitions. Never interpolate user input as SQL. Keep order IDs, ticket IDs, phones, PIN codes and AWBs as text to preserve leading zeros. Trim and uppercase order IDs and AWBs. Use `normalize_phone` for supported Indian phone formats. Return complete customer histories ordered by `created_at DESC, order_id DESC`.
+- Keep saved JSONs, evaluation criteria, manual grades, historical transcripts and demo inputs intact. Obtain explicit approval before regenerating or editing benchmark evidence. Preserve the distinction between tuned development and supplementary retrieval results.
+
+## Credentials and live execution
+
+Use only the ignored repository-root `.env` for `GEMINI_API_KEY` and `GEMINI_MODEL`. Keep the example key a placeholder. Never commit, echo or include credentials in logs, exceptions or reports. Keep virtual environments, Python/pytest caches, generated databases and sidecars out of Git.
+
+Each of the following contacts Gemini. Run only with explicit approval for that invocation. The last two also overwrite the corresponding saved results and require approval for that replacement:
+
+```sh
+python -m brew_buddy.smoke_test
+python -m brew_buddy.baseline
+python -m brew_buddy.optimized
 ```
 
-### Baseline
-```cmd
-.venv\Scripts\python.exe -m brew_buddy.baseline
-```
-
-### Optimized
-```cmd
-.venv\Scripts\python.exe -m brew_buddy.optimized
-```
-
-Run benchmarks only after the required files are available
-and the user has approved API execution.
+Use the offline comparison for review. Support Desk, Benchmark Dashboard and the test suite must work without a key. In the live app, generate only after an explicit, nonempty Brew Buddy submission.

@@ -37,10 +37,11 @@ def test_retrieve_matches_romanized_hindi_storage_terms():
     assert entries[0].kb_id == "kb-001"
 
 
-def test_retrieve_empty_knowledge_base(tmp_path, monkeypatch):
+def test_retrieve_rejects_empty_knowledge_base(tmp_path, monkeypatch):
     monkeypatch.setattr(retrieval, "_KB_DIR", tmp_path)
 
-    assert retrieval.retrieve("caffeine") == []
+    with pytest.raises(FileNotFoundError, match="knowledge base entries"):
+        retrieval.retrieve("caffeine")
 
 
 @pytest.mark.parametrize("question", [

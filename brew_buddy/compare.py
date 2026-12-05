@@ -26,6 +26,7 @@ _BASE_DIR = Path(__file__).resolve().parent
 BASELINE_PATH = _BASE_DIR / "results_baseline.json"
 OPTIMIZED_PATH = _BASE_DIR / "results_optimized.json"
 GRADING_PATH = _BASE_DIR / "eval" / "grading.md"
+QUESTIONS_PATH = _BASE_DIR / "eval" / "questions.txt"
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,9 @@ def read_benchmark(path: Path) -> list[dict]:
         if question in questions:
             raise ValueError(f"{location}: duplicate question.")
         questions.add(question)
+        answer = row.get("answer")
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError(f"{location}: answer must be a nonblank string.")
 
         for field in ("input_tokens", "output_tokens"):
             tokens = row.get(field)
@@ -84,12 +88,13 @@ def read_benchmarks(
 ) -> tuple[list[dict], list[dict]]:
     baseline = read_benchmark(baseline_path)
     optimized = read_benchmark(optimized_path)
-    for number, (before, after) in enumerate(zip(baseline, optimized), start=1):
-        if before["question"] != after["question"]:
-            raise ValueError(
-                f"Benchmark questions differ at Q{number}. "
-                "Both files must contain the same questions in the same order."
-            )
+    questions = [line.strip() for line in QUESTIONS_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if len(questions) != QUESTION_COUNT:
+        raise ValueError(f"questions.txt: expected exactly {QUESTION_COUNT} questions.")
+    for path, rows in ((baseline_path, baseline), (optimized_path, optimized)):
+        for number, (row, expected) in enumerate(zip(rows, questions), start=1):
+            if row["question"] != expected:
+                raise ValueError(f"{path.name}, Q{number}: question does not match questions.txt in benchmark order.")
     return baseline, optimized
 
 

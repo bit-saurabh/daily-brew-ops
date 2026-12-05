@@ -7,6 +7,26 @@ from google.genai import types
 from brew_buddy import baseline, llm_provider, optimized, retrieval
 
 
+@pytest.mark.parametrize("implementation", [baseline, optimized], ids=["baseline", "optimized"])
+@pytest.mark.parametrize("kb_state", ["missing", "empty", "blank-entry"])
+def test_invalid_knowledge_base_skips_provider(tmp_path, monkeypatch, implementation, kb_state):
+    kb = tmp_path / "kb"
+    if kb_state != "missing":
+        kb.mkdir()
+        (kb / ".gitkeep").touch()
+    if kb_state == "blank-entry":
+        (kb / "kb-001.txt").write_text(" \n", encoding="utf-8")
+    monkeypatch.setattr(baseline, "_BASE_DIR", tmp_path)
+    monkeypatch.setattr(retrieval, "_KB_DIR", kb)
+    provider = Mock()
+    monkeypatch.setattr(baseline, "gemini_call_llm", provider)
+
+    # Even a question made entirely of stop words requires a configured KB.
+    with pytest.raises(FileNotFoundError, match="knowledge base entries"):
+        implementation.answer("What is it?")
+    provider.assert_not_called()
+
+
 def test_answer_sends_only_matching_content_and_measures_end_to_end(monkeypatch):
     question = "What is the MRP?"
     content = (retrieval._KB_DIR / "kb-011.txt").read_bytes().decode("utf-8")

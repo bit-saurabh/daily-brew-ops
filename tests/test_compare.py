@@ -8,8 +8,8 @@ from brew_buddy import compare
 @pytest.fixture
 def benchmark_rows():
     return [
-        {"question": f"Question {number}?", "input_tokens": 40, "output_tokens": 10, "latency_s": 2.5}
-        for number in range(1, 16)
+        {"question": question, "answer": "Recorded answer", "input_tokens": 40, "output_tokens": 10, "latency_s": 2.5}
+        for question in compare.QUESTIONS_PATH.read_text(encoding="utf-8").splitlines()
     ]
 
 
@@ -87,7 +87,11 @@ def test_read_benchmarks_requires_same_questions_in_order(tmp_path, benchmark_ro
 
     benchmark_rows[1], benchmark_rows[2] = benchmark_rows[2], benchmark_rows[1]
     optimized.write_text(json.dumps(benchmark_rows), encoding="utf-8")
-    with pytest.raises(ValueError, match="questions differ at Q2.*same order"):
+    with pytest.raises(ValueError, match=r"optimized\.json, Q2:.*questions\.txt"):
+        compare.read_benchmarks(baseline, optimized)
+
+    baseline.write_text(json.dumps(benchmark_rows), encoding="utf-8")
+    with pytest.raises(ValueError, match=r"baseline\.json, Q2:.*questions\.txt"):
         compare.read_benchmarks(baseline, optimized)
 
 
@@ -100,6 +104,9 @@ def test_read_benchmark_requires_15_rows(tmp_path, benchmark_rows):
 
 
 @pytest.mark.parametrize(("field", "value"), [
+    ("answer", None),
+    ("answer", " \t"),
+    ("answer", 12),
     ("input_tokens", -1),
     ("input_tokens", True),
     ("input_tokens", None),

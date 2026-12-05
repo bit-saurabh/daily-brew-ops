@@ -68,6 +68,8 @@ def show_brew_buddy():
             try:
                 with st.spinner("Generating answer…"):
                     response = answer(question)
+            except FileNotFoundError:
+                st.error("Brew Buddy could not load its knowledge base. Restore the entries in brew_buddy/kb.")
             except (GeminiError, OSError, ValueError):
                 st.error(
                     "Brew Buddy could not generate an answer. Check your network connection and "

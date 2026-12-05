@@ -172,8 +172,10 @@ def show_support_desk():
     as_of = config.DEMO_AS_OF
     st.caption(f"Fixed demo reference time · {as_of:%Y-%m-%d %H:%M:%S %Z} (UTC+05:30)")
     if not config.DATABASE_PATH.is_file():
-        st.warning("The support database is missing. Run these commands from the repository root.")
-        st.code("python -m support_tool.generate_data\npython -m support_tool.database", language="bash")
+        st.warning("The support database is missing. Initialize it from the repository root.")
+        if not all((config.DATA_DIR / name).is_file() for name in ("orders.csv", "tickets.csv")):
+            st.info("First restore orders.csv and tickets.csv from the repository to support_tool/data/.")
+        st.code("python -m support_tool.database", language="bash")
         return
 
     try:

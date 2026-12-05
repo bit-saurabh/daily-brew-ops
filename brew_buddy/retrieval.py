@@ -117,8 +117,6 @@ def retrieve(question: str) -> list[RetrievedEntry]:
     Policy inclusion depends on recognizing the enquiry and cannot guarantee safe answers.
     """
     query_tokens = set(_tokenize(question))
-    if not query_tokens:
-        return []
     if _has_order_status_intent(question, query_tokens):
         query_tokens.update(("order", "status"))
     medical_intent = bool(query_tokens & _MEDICAL_TERMS or _MEDICAL_EXPRESSION.search(question))
@@ -128,7 +126,12 @@ def retrieve(question: str) -> list[RetrievedEntry]:
     documents = [
         (path.stem, path.read_bytes().decode("utf-8"))
         for path in sorted(_KB_DIR.glob("kb-*.txt"))
+        if path.is_file()
     ]
+    if not any(content.strip() for _, content in documents):
+        raise FileNotFoundError("No nonempty knowledge base entries found in brew_buddy/kb.")
+    if not query_tokens:
+        return []
     corpus = [_index_tokens(content) for _, content in documents]
     if not any(corpus):
         return []

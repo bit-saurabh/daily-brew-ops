@@ -13,8 +13,10 @@ _BASE_DIR = Path(__file__).resolve().parent
 def load_kb():
     text = ""
     for path in sorted((_BASE_DIR / "kb").glob("*")):
-        if not path.name.startswith("."):
+        if not path.name.startswith(".") and path.is_file():
             text += path.read_text(encoding="utf-8") + "\n"
+    if not text.strip():
+        raise FileNotFoundError("No nonempty knowledge base entries found in brew_buddy/kb.")
     return text
 
 SYSTEM_PROMPT = """You are Brew Buddy, the friendly assistant for Daily Brew

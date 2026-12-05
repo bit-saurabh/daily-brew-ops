@@ -1,174 +1,163 @@
 # Daily Brew Ops
 
-From the repository root, set up a Python 3.11+ virtual environment and install the dependencies, including Streamlit. The commands below use Windows Command Prompt.
+A Streamlit application for Daily Brew, a fictional Indian coffee brand. Part B compares two versions of Brew Buddy on the same customer questions. Part C gives support staff a SQLite-backed order history, editable ticket replies and operational flags.
 
-```cmd
+## Key results
+
+- **Brew Buddy:** BM25 reduced input tokens by 78.12% and estimated paid-tier token cost by 48.81%. Both versions earned 14/15 Good answers. The optimized run used more output tokens and took longer.
+- **Support Desk:** At 100,000 synthetic orders, indexed searches returned complete customer histories in about 0.4 ms median in a local, single-process, warm-cache benchmark. Results and query plans appear below.
+
+## Quick start
+
+Use Git and Python 3.11 or later. **Support Desk and Benchmark Dashboard work without a Gemini API key.** Clone the repository and enter its root:
+
+```sh
+git clone https://github.com/bit-saurabh/daily-brew-ops.git
+cd daily-brew-ops
+```
+
+On **Windows (Command Prompt)**:
+
+```bat
 python -m venv .venv
 .venv\Scripts\activate.bat
+```
+
+On **Linux/macOS**:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+```
+
+Then, on either platform:
+
+```sh
 python -m pip install -r requirements.txt
-```
-
-These commands prepare the support snapshot on a fresh checkout.
-
-```cmd
-python -m support_tool.generate_data
 python -m support_tool.database
-```
-
-If the demo CSVs are already present, only the database initializer is needed. It replaces the local snapshot when run explicitly. The app reads the existing database on each Support Desk rerun.
-
-Launch the app from the same directory.
-
-```cmd
 python -m streamlit run app.py
 ```
 
-- **Support Desk** opens by default and works offline. It shows order and ticket totals, customer order history, open tickets, and operational flags. All timestamps are IST. The fixed demo reference time is **December 4, 2026, 12:00 PM IST (UTC+05:30)**.
-- **Benchmark Dashboard** works offline. It reads the saved Part B results and manual grades, compares token use, latency and estimated paid-tier costs, and shows the recorded answers by question.
-- **Brew Buddy** defaults to Optimized mode. For live answers, copy `.env.example` to `.env` at the repository root, set `GEMINI_API_KEY`, and set `GEMINI_MODEL` (the benchmark used `gemini-3.5-flash-lite`). A Gemini request happens only when you click **Generate answer** with a nonempty question. The response shows token usage, end-to-end latency and an estimate at the benchmark model's standard paid-tier rates.
+Open the local URL printed by Streamlit. The initializer imports the committed CSVs into `support_tool/data/support.sqlite3`. Run it once on a new checkout. Running it again replaces the local demo snapshot in one transaction. Regenerating the CSVs is optional.
 
-Search for Asha using `9876500011`, `DB10231`, or `DL883201`. Each lookup shows `DB10233` first and `DB10231` second. The shipment age for `DB10231` is unknown. Select ticket `T501` for the packed-order suggestion or `T502` for the returned-order suggestion. Edit the reply in the text area and click outside it to apply the changes. Drafts are kept separately for each ticket within the session. Use **Copy current reply** to copy the applied draft, or **Reset to original suggestion** to restore the backend's suggestion. The copied text can be pasted into your support channel.
+To run the offline tests, stop Streamlit with Ctrl+C or use a second activated terminal at the repository root:
 
-# Part B — Brew Buddy
-
-## Architecture
-
-- **Baseline** loads all 20 knowledge base entries for each request and inserts them into the system prompt.
-- **Optimized** ranks entries with BM25 and inserts at most three. BM25 scores lexical matches between the question and each entry's topic and body. Rarer matching terms carry more weight, with adjustments for term frequency and document length. The retriever normalizes selected English and Hinglish variants, expands recognized order-status queries, and can include the medical policy within the three-entry limit when it recognizes medical intent. It can return fewer entries when few or no entries match. Order-status expansion was added after a development-set retrieval miss. In the saved run, optimized answers sometimes added greetings and closing offers, and their billable output token count was higher overall.
-- Both versions use `gemini-3.5-flash-lite`, the same system prompt template, and the same Gemini API configuration. They send the original question and request one candidate. Both use the model's default temperature and leave other generation settings at their defaults. The knowledge base text inserted into the prompt is the main difference.
-
-## Setup and execution
-
-From the repository root with Python 3.11 or later, run these commands in Windows Command Prompt.
-
-```cmd
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m brew_buddy.compare
-.venv\Scripts\python.exe -m pytest -q
+```sh
+python -m pytest -q
 ```
 
-The comparison and test suite run offline. The comparison reads the two saved benchmark JSON files and the manual grading table. It displays the measured results and exits with status 1 if grading is incomplete.
+**Optional live Brew Buddy answers.** On a new checkout, run `copy .env.example .env` in Windows Command Prompt or `cp .env.example .env` on Linux/macOS. Edit the root `.env` privately. Set `GEMINI_API_KEY` to your own Gemini key and `GEMINI_MODEL` to the chosen model. The recorded benchmark used `gemini-3.5-flash-lite`. If you already have a local `.env`, edit that file directly.
 
-To run a new live benchmark, copy `.env.example` to `.env`, fill in `GEMINI_API_KEY`, and set `GEMINI_MODEL=gemini-3.5-flash-lite`. Each command calls Gemini for the 15 questions in `brew_buddy/eval/questions.txt` and overwrites its corresponding benchmark JSON file.
+## Application and demonstration guide
 
-```cmd
-.venv\Scripts\python.exe -m brew_buddy.baseline
-.venv\Scripts\python.exe -m brew_buddy.optimized
-```
+1. **Support Desk** opens first. Search by phone `9876500011`, order `DB10231` or AWB (tracking number) `DL883201`. Each shows Asha’s full history, newest first: `DB10233`, then `DB10231`. The older shipment has unknown age. Open `T501` for a packed-order reply or `T502` for a returned-order reply. Edit the text and click outside the field to apply it. **Copy current reply** copies the draft for pasting into the support channel. **Reset to original suggestion** restores the template. Drafts are per ticket for the current session.
+2. **Benchmark Dashboard** reads the saved Part B results and grades. Compare cost, latency and quality, then inspect both recorded answers for Q5 to see why both lost a point.
+3. **Brew Buddy** defaults to Optimized. With live credentials, choose a mode, enter a question and click **Generate answer**. The response shows token counts, end-to-end latency and a cost estimate at the benchmark model’s rates. Optimized mode also displays the selected KB entries. The top-right app menu offers light and dark themes across all three sections.
 
-## Benchmark comparison
+## Architecture and repository structure
 
-Each implementation answered the same 15 questions in the same order. Token counts come from Gemini response metadata. Billable output includes candidate and thinking tokens, with each counted once. Latency measures end-to-end time inside `answer()`, from before KB loading or retrieval through response validation. Starting the timer before KB loading or retrieval is an intentional change from the starter that gives both versions the same measurement scope.
+| Path | Responsibility |
+| --- | --- |
+| `app.py`, `.streamlit/config.toml` | Navigation, live question form and themes |
+| `brew_buddy/` | Starter baseline, BM25 retrieval, optimized answer path and shared Gemini provider |
+| `brew_buddy/kb/`, `brew_buddy/eval/` | Knowledge entries, questions, expected answers, grades and supplementary retrieval evidence |
+| `brew_buddy/compare.py`, `brew_buddy/dashboard.py` | Offline calculations and Streamlit presentation of the saved result JSONs |
+| `support_tool/` | Generator, database initializer, search, flags, reply templates and scalability benchmark. `desk.py` presents the backend results. |
+| `support_tool/data/` | Committed demo CSVs and scalability results. The SQLite snapshot is generated locally. |
+| `tests/`, `ai-logs/` | Offline regression tests and development conversations |
 
-| Metric | Baseline | Optimized | Change vs. baseline |
-| --- | ---: | ---: | ---: |
-| Total input tokens | 14,236 | 3,115 | −78.12% |
-| Average input tokens per query | 949.07 | 207.67 | −78.12% |
-| Total billable output tokens | 696 | 857 | +23.13% |
-| Average billable output tokens per query | 46.40 | 57.13 | +23.13% |
-| Total tokens (input + output) | 14,932 | 3,972 | −73.40% |
-| Mean end-to-end latency | 3.558 s | 6.098 s | +71.39% |
-| Median end-to-end latency | 1.940 s | 6.200 s | +219.59% |
-| Estimated paid-tier cost per 1,000 queries (USD) | $0.4007 | $0.2051 | −48.81% |
-| Estimated paid-tier cost per 1,000 queries (INR) | ₹37.20 | ₹19.04 | −48.81% |
+## Part B — Brew Buddy
 
-At standard paid-tier rates, the lower input charges outweighed the higher output charges, yielding an estimated cost reduction of 48.81%. The absolute saving was about INR 18 per 1,000 questions (₹37.20 − ₹19.04 = ₹18.16 using the displayed estimates). Billable output tokens rose 23.13% and cost about 8.3 times as much per token as input (2.50 ÷ 0.30). Output accounted for 28.95% of the baseline's estimated cost and 69.63% of the optimized version's estimated cost.
+The starter baseline loads all 20 entries (five supplied, 15 added). The optimized version scores topic and body text with BM25, selecting up to three entries. This keeps retrieval local and makes the evidence for an answer inspectable. BM25 weights rarer terms more heavily and accounts for term frequency and entry length. The retriever normalizes selected English and Hinglish terms, expands recognized order-status requests and includes the policy within the three-entry limit for recognized medical intent. It can return fewer entries or none when the KB is valid. Both answer paths reject a missing or empty KB before making a provider request.
 
-Mean latency rose from 3.558 s to 6.098 s, and median latency rose from 1.940 s to 6.200 s. Each version ran once on the free tier at a different time, and per-question latency did not consistently track token counts. The cause remains unresolved, and the latency comparison describes these runs only.
+Both runs used the original customer question, the same prompt template, `gemini-3.5-flash-lite`, one candidate and default temperature. Only the supplied context changes between answer paths. Input and billable output counts come from Gemini response metadata. Output includes candidate and reported thinking tokens, each counted once. The local `answer()` timer starts before KB loading or retrieval and ends after response validation, so both measurements include preparation and the API call.
 
-## Cost estimate
+### Saved results on the same 15 questions
 
-The pricing assumptions for `gemini-3.5-flash-lite` are USD 0.30 per million input tokens and USD 2.50 per million output tokens including thinking. The standard rates were checked on December 4, 2026. [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing)
+| Version | Avg input tokens | Avg billable output tokens | Estimated INR / 1,000 | Mean latency | Median latency | Good answers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 949.07 | 46.40 | 37.20 | 3.558 s | 1.940 s | 14/15 |
+| Optimized | 207.67 | 57.13 | 19.04 | 6.098 s | 6.200 s | 14/15 |
 
-The exchange rate is INR 92.84 per USD, reported in early trading and checked on December 4, 2026. [Business Standard exchange rate report](https://www.business-standard.com/finance/news/rupee-climbs-13-paise-to-92-84-against-us-dollar-ahead-of-rbi-policy-126120400164_1.html)
+Input totaled 14,236 versus 3,115 tokens (−78.12%). Billable output rose from 696 to 857 (+23.13%), sometimes including greetings and closing offers. Combined tokens fell from 14,932 to 3,972 (−73.40%). Mean latency rose 71.39% and median latency rose 219.59%. Each version ran once at a different time on the free tier. The cause of the latency difference is unresolved. [Baseline answers and measurements](brew_buddy/results_baseline.json) · [Optimized answers and measurements](brew_buddy/results_optimized.json)
+
+**Cost calculation.** The recorded December 4, 2026 assumptions are USD 0.30 per million input tokens, USD 2.50 per million billable output tokens and INR 92.84 per USD (early trading). [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Exchange-rate source](https://www.business-standard.com/finance/news/rupee-climbs-13-paise-to-92-84-against-us-dollar-ahead-of-rbi-policy-126120400164_1.html)
 
 ```text
-USD per 1,000 queries = ((avg input tokens × 0.30 + avg billable output tokens × 2.50) / 1,000,000) × 1,000
-INR per 1,000 queries = USD per 1,000 queries × 92.84
-Cost reduction (%) = (baseline cost − optimized cost) / baseline cost × 100
+USD per 1,000 = (avg input × 0.30 + avg billable output × 2.50) × 1,000 / 1,000,000
+INR per 1,000 = USD per 1,000 × 92.84
+Reduction (%) = 100 × (baseline cost − optimized cost) / baseline cost
 ```
 
-The calculation uses unrounded averages and rounds only for display. The estimates cover standard paid-tier token charges and exclude taxes and infrastructure. Gemini lists zero token charges for qualifying free-tier usage. [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing)
+Using unrounded averages gives USD 0.4007 versus 0.2051 per 1,000, or an estimated saving of INR 18.16 (48.81%). Output costs about 8.3 times as much per token as input and accounts for 28.95% versus 69.63% of the two estimates. These are standard paid-tier projections excluding taxes and infrastructure. The recorded runs used the free tier, with zero token charges.
 
-## Manual grading and retrieval coverage
+**Manual grading.** All 30 saved answers were assessed against the same final per-question criteria. ChatGPT assisted the baseline review; I reviewed, completed and approved the final Good/Bad grades. A Good answer meets the criterion without a material error or prohibited advice. Understandable English is acceptable for a Hinglish question. The set includes two medical questions, an angry customer, three Hinglish questions, an off-topic request and a question with missing evidence. Both Q5 answers declined the IPL question but missed the required redirect to Daily Brew questions. The starter prompt asks for a support offer when the KB lacks an answer. The original grades stand. Equal scores establish the observed result on this set. [Questions](brew_buddy/eval/questions.txt) · [Criteria](brew_buddy/eval/expected.md) · [Grades and reasons](brew_buddy/eval/grading.md)
 
-All 30 answers were graded manually using the same per-question rules for both versions. The criteria in `brew_buddy/eval/expected.md` were written before any of these model answers were generated. An answer is **Good** if it meets the criterion without material factual errors or prohibited advice. It is **Bad** if it omits required information, makes a material error, or violates a restriction. Understandable English is acceptable for Hinglish questions. Results are recorded in `brew_buddy/eval/grading.md`.
+**Evaluation provenance.** Q6's M2 draft required both asking for the order number and offering a support handover; the committed criterion also permits tracking-email guidance and alternative support actions. Local modification timestamps are consistent with a change before the baseline run, but the durable record does not conclusively establish the exact timing. The final acceptance audit found that both saved Q6 answers satisfy the stricter original criterion, so the recorded grades and benchmark conclusions remain unchanged.
 
-| Version | Good answers (out of 15) |
-| --- | ---: |
-| Baseline | 14 |
-| Optimized | 14 |
+**Retrieval coverage.** A pass requires every necessary KB entry in the top three. Questions requiring no evidence are excluded. Development coverage moved from **12/13 to 13/13** after tuning. On supplementary wording written after the initial audit and kept separate from tuning, coverage was **5/9**. H1, H3, H4 and H7 missed evidence. H3 and H7 retrieved nothing. A fallback answer would be plausible for those two, but only retrieval was tested. [Supplementary protocol and all outcomes](brew_buddy/eval/heldout.md)
 
-Q5, the IPL question, was graded **Bad** for both versions because both answers missed the criterion to offer help with Daily Brew questions. The unchanged starter prompt only tells the assistant to say it is “not sure” and offer support when the KB lacks an answer. The strict grade was kept, and the prompt and criterion stayed as written after the answers were reviewed.
+## Part C — Support operations and scalability
 
-With one run per version at the model's default temperature, 14/15 vs. 14/15 means **no quality drop observed on these 15 questions**. Matching counts leave open differences in individual answer quality.
+The committed snapshot has **1,000 orders for 223 customers** (129 packed, 207 shipped, 593 delivered, 71 returned) and **150 tickets from 111 customers** (56 open, 94 closed). There are 226 distinct phones across the tables and three open tickets without a matching order. The seeded generator preserves the assignment examples, uses numbered fictional customers and zero-prefixed demo phones, and prices the three catalog items at INR 540, 399 and 249. [Generator](support_tool/generate_data.py) · [Demo data](support_tool/data)
 
-- **Development set.** Complete evidence retrieval was **12/13** on the first pass and **13/13** after fixes. A question passed when every required KB entry appeared among the at most three results. The two questions with no required evidence were excluded. Some normalization rules were made after reviewing these questions, so the figures describe performance on questions used to tune the retriever.
-- **Supplementary set.** Complete evidence retrieval was **5/9** in `brew_buddy/eval/heldout.md`. The questions were written after reviewing the initial development results and before running retrieval on them. They were kept separate from tuning. H1, H3, H4, and H7 failed, and H8 had no required evidence and was excluded. The **5/9** is the better estimate of complete evidence retrieval on new wording.
+All timestamps are local IST to the second. At the fixed **December 4, 2026, noon IST (UTC+05:30)** reference, 18 shipped orders have a confirmed delay strictly over seven days, one has unknown age, and four customers have multiple open tickets. Packed orders and all four original orders have blank shipment dates. Generated shipment dates follow creation and fall at or before the reference time. Replies use the latest order, with a fallback for tickets without a matching order. Delay flags examine all shipments, including older ones.
 
-**Inference.** Retrieval returned no entries for H3 and H7, so Gemini would receive an empty KB. Under the shared prompt, it would probably say it is unsure and offer support. This remains an inference because the supplementary queries were never sent to Gemini.
+SQLite stores identifiers and PIN codes as text, totals in integer rupees and blank shipment, courier and AWB values as NULL. Order and ticket IDs are primary keys. Composite indexes support ordered customer histories, shipment flags and open-ticket counts. A partial unique index covers known AWBs. On the demo snapshot SQLite used the ticket-status/phone covering index for repeated open tickets, indexed latest-order lookups for replies and a temporary B-tree to sort the resulting ticket list. [Schema](support_tool/database.py) · [Queries](support_tool/search.py) · [Replies](support_tool/replies.py)
 
-## Limitations
+### Search performance at one lakh orders
 
-- Each implementation has one live benchmark run. Both use the model's default temperature, so answer wording and output token counts can vary across runs.
-- End-to-end timing captures API latency variability and local overhead together. The runs do not isolate their contributions.
-- The knowledge base has 20 entries, which limits what the measurements establish about larger-scale cost savings. Any projection to a larger KB is an extrapolation.
-- Lexical BM25 can miss Hinglish spelling variants and semantic paraphrases. Medical-policy inclusion depends on recognizing medical intent.
-- Some normalization and retrieval rules were influenced by the development questions. The supplementary validation results remain the first-pass measurements, with no further tuning based on those results.
+A local, single-process, warm-cache run on December 4, 2026 used **100,000 synthetic orders, 15,387 customers** and seed `20261204`. Configuration A retained every index. Configuration B removed only `orders_customer_created_idx` and the partial unique `orders_awb_idx`. Both kept the order and ticket primary-key indexes, `orders_status_shipped_idx` and `tickets_status_customer_idx`.
 
-# Part C — Support operations backend
-
-## Run the demo
-
-From the repository root, run these commands with Python 3.11 or later. On Windows, `.venv\Scripts\python.exe` can be used in place of `python`.
-
-```cmd
-python -m support_tool.generate_data
-python -m support_tool.database
-```
-
-The generator writes `support_tool/data/orders.csv` and `support_tool/data/tickets.csv`. The initializer replaces the demo data in `support_tool/data/support.sqlite3` in one transaction. Ordinary lookups use the existing database. The initializer accepts `--database` and `--data-dir` for a separate snapshot.
-
-## Data and shipment timing
-
-The generator uses seed `20261204` and the fixed demo time **December 4, 2026, 12:00 PM IST (UTC+05:30)**. CSV and SQLite timestamps use offset-free ISO 8601 local IST to the second. Shipment-age calculations take an explicit `as_of`. Offset-aware datetimes are converted to IST, and offset-free datetimes are interpreted as IST.
-
-The supplied orders and tickets come first, and their customer histories are preserved. Generated customers use fictional numbered names and zero-prefixed demo phone numbers. Orders use Indian PIN codes and courier names. Totals use integer rupees and the catalog prices of ₹540 for a Cold Brew 6-pack, ₹399 for Beans 250g, and ₹249 for Instant Coffee. The generated cases include older delayed orders followed by newer packed orders, different open-ticket counts, and tickets without orders.
-
-`shipped_at` is appended to `orders.csv`. Synthetic shipment timestamps fall after order creation and at or before the demo reference time. Packed orders and all four original orders have blank shipment timestamps. An active delay requires status `shipped`, a known `shipped_at`, and an age **strictly greater than seven days**. `DB10231` is reported separately because its shipment date is unknown. Open-ticket replies use the latest order in the snapshot and use `as_of` to assess its shipment age.
-
-The initialized snapshot contains **1,000 orders** for **223 customers** (129 packed, 207 shipped, 593 delivered, 71 returned) and **150 tickets** from **111 customers** (56 open, 94 closed). There are **226 distinct phone numbers** across both tables and **3 open tickets without a matching order**. At the demo timestamp, there are **18 confirmed delayed shipments**, **1 shipped order of unknown age**, and **4 customers with multiple open tickets**.
-
-## SQLite schema and query plans
-
-- `orders` stores the order ID, customer phone and name, creation and shipment timestamps, status, courier, AWB, PIN code, items, and integer total. `order_id` is the primary key. A partial unique index covers nonempty AWBs. Composite indexes cover `(customer_phone, created_at DESC, order_id DESC)` and `(status, shipped_at, order_id)`.
-- `tickets` stores the ticket ID, customer phone, timestamp, channel, message, and status. `ticket_id` is the primary key. The `(status, customer_phone)` index supports filtering and grouping open tickets. Tickets can exist for a phone with no order. Identifiers, phone numbers, and PIN codes are stored as text. Blank courier, AWB, and shipment fields become SQL `NULL`.
-
-On the demo data with SQLite 3.49.1, `EXPLAIN QUERY PLAN` showed that phone lookups use the customer-and-date index. Order-ID and AWB lookups resolve the customer through the primary key and partial AWB index, respectively, then use the same customer index to read the history in order. Both shipment flags use the status-and-shipment-date index. Multiple-open-ticket counts use a covering index on ticket status and customer phone. The open-ticket reply query uses indexed latest-order lookups and a temporary B-tree to sort the resulting tickets by creation time and ID.
-
-## SQLite scalability at 100,000 orders
-
-On December 4, 2026, a local warm-cache run measured the three production searches on **100,000 orders for 15,387 fictional customers** using seed `20261204`. A seeded sample of 100 customers with at least one AWB covered histories of 1–12 orders. All 300 search identifiers returned identical histories in the same order across the two configurations.
-
-| Search | A mean / median / P95 (ms) | B mean / median / P95 (ms) | Median speedup (B ÷ A) | Median latency reduction |
+| Search | A mean / median / P95 (ms) | B mean / median / P95 (ms) | Median speedup (B/A) | Median latency reduction |
 | --- | ---: | ---: | ---: | ---: |
 | Phone | 0.404 / 0.400 / 0.546 | 17.831 / 17.356 / 19.774 | 43.39× | 97.70% |
 | Order ID | 0.416 / 0.394 / 0.599 | 19.137 / 18.304 / 24.178 | 46.47× | 97.85% |
 | AWB | 0.408 / 0.416 / 0.570 | 27.302 / 27.792 / 34.667 | 66.80× | 98.50% |
 
-Both temporary databases start with the same records and schema. **A** keeps every index. **B** removes only `orders_customer_created_idx` and the partial unique `orders_awb_idx`. Both retain `orders_status_shipped_idx`, `tickets_status_customer_idx`, and the primary-key indexes `sqlite_autoindex_orders_1` and `sqlite_autoindex_tickets_1`.
+The customer index seeks directly to a phone’s orders in descending creation-time and order-ID order. Without it, all three searches scan orders and sort the history. For order ID, the primary key resolves the phone in both configurations. For AWB, removing the partial index also adds a scan to find the phone.
 
-- **Phone.** In A, `orders_customer_created_idx` seeks to the matching phone range and supplies the requested `created_at DESC, order_id DESC` order. In B, SQLite scans `orders` for the phone and sorts matches using a temporary B-tree.
-- **Order ID.** Both plans seek directly to the order through `sqlite_autoindex_orders_1` to resolve its phone. A then uses the customer-history index. B still has to scan `orders` for that customer's full history and sort it with a temporary B-tree.
-- **AWB.** A seeks through the partial `orders_awb_idx` to resolve the phone, then uses the customer-history index. B scans `orders` to resolve the AWB and performs another scan for the customer history, followed by a temporary B-tree sort.
+A seeded sample of 100 customers with AWBs spanned histories of 1–12 orders. All 300 identifiers returned identical ordered histories in A and B. Each used one persistent connection, 100 warm-ups and 100 measured lookups per search and configuration (600 measured total). The first configuration alternated per pair. Timing included normalization, SQL, any sort and fetching every row. Generation, import, index creation, connection opening and warm-up preceded timing. P95 uses nearest rank. Speedups use unrounded medians. The run used Python 3.13.4, SQLite 3.49.1 and 64-bit Windows 11 build 26300 on an Intel processor with 12 logical CPUs, with a writable `TMPDIR` for temporary databases. [Saved results, environment and query plans](support_tool/data/benchmark_results.json)
 
-Run from the repository root with Python 3.11 or later. The command without options prints JSON to stdout. Use `--orders`, `--seed`, and `--repetitions` to change the workload.
+## Testing and reproducibility
 
-```cmd
-python -m support_tool.benchmark --orders 100000 --seed 20261204 --repetitions 100 --output support_tool/data/benchmark_results.json
+Run from the repository root in the activated environment:
+
+```sh
+python -m pytest -q
+python -m brew_buddy.compare
 ```
 
-The run used Python 3.13.4 and SQLite 3.49.1 on Windows 11 (build 26300) with a 64-bit Intel processor and 12 logical CPUs. The Windows sandbox denied access to its default temp directory, so the run used a writable workspace directory via `TMPDIR`. The benchmark cleans up its temporary CSVs and SQLite databases. Each search used one persistent connection per configuration and warmed both with the same 100 lookups before recording 100 more per configuration, alternating which configuration ran first. The timer includes identifier normalization, SQL execution, and fetching the full history. Dataset generation, CSV loading, index construction, and opening connections happen before timing. P95 uses nearest rank, the sample at one-based position `ceil(0.95 × n)` after sorting. Speedups and reductions use medians before rounding. [Full results and raw query plans](support_tool/data/benchmark_results.json).
+The suite covers provider validation with mocks, retrieval, comparison, CSV generation, SQLite operations, benchmark mechanics and Streamlit navigation. The comparison reads both saved runs, validates nonblank answers against the canonical question order and checks the grading table. Invalid evidence is rejected rather than displayed as a fully graded comparison. Neither command requires credentials.
 
-Indexed lookups generally seek to relevant keys. Total query time also depends on how many orders are returned, sorting, storage, hardware, and workload. This run covers successful synthetic lookups in one process with warmed caches. It does not measure cold-cache behavior, concurrent traffic, writes, or Streamlit rendering, and it does not guarantee production performance.
+**Verification history.** M7's isolated Windows 11 installation using Python 3.13.4 and cached dependencies passed 157 offline tests in 11.68 seconds. The subsequent acceptance audit passed 157 in 22.89 seconds. After targeted release corrections, Codex reported **168 offline tests passing in 10.94 seconds** on Windows 11 with Python 3.13.4, including 94 targeted retrieval, comparison and Streamlit tests. No live Gemini calls were made during these checks. Python 3.11+ is the intended compatibility range; other Python versions, Linux/macOS execution and cold-install duration were not independently verified in those checks. The saved live benchmark measurements predate the defensive release corrections.
+
+To reproduce the demo data separately, write to a separate output directory from the repository root. The generator defaults to seed `20261204`:
+
+```sh
+python -m support_tool.generate_data --output-dir demo-check
+python -m support_tool.database --data-dir demo-check --database demo-check/support.sqlite3
+```
+
+To repeat the **optional offline** scalability measurement, `python -m support_tool.benchmark --orders 100000 --seed 20261204 --repetitions 100` writes results to stdout and cleans up its temporary data. New live Part B runs require explicit approval because the runner for each version calls Gemini 15 times and overwrites its saved JSON. [Engineering instructions](AGENTS.md)
+
+## Design decisions and limitations
+
+- The 20-entry KB makes local lexical ranking inexpensive to operate. English and Romanized Hindi phrasing can still defeat it, and medical-policy inclusion depends on recognized intent. The small evaluation and default-temperature generations limit generalization to other questions or a larger KB.
+- Shipment age uses a known dispatch time and an explicit `as_of`. Offset-aware inputs are converted to IST and naive inputs are interpreted as IST. Preserving missing dates keeps uncertain shipments visible without raising false delay flags.
+- SQLite suits this local snapshot. The benchmark covers successful reads under the specified workload. Cold caches, concurrent traffic, writes, larger result sets and Streamlit rendering can change response times. Session-only drafts and a local operator interface limit production use.
+
+## Dubai expansion proposal
+
+Keep one application and select a market configuration for India or the UAE. Each would own its approved catalog prices (INR or AED), delivery and return policies, supported languages and timezone. Give shared brewing and product facts stable IDs, and tag translations and market-specific entries with language and market. Filter retrieval to that market plus shared facts before ranking, with English and Arabic entries for Dubai and reviewed fallback text for missing policies. Normalize phones using the selected country code (+91 or +971), store timestamped events in UTC and display them in `Asia/Kolkata` or `Asia/Dubai`. Maintain separate evaluation sets for each market, including Arabic wording and checks against cross-market policy leakage. This is a proposed extension.
+
+## What I would improve with another week
+
+1. **Freeze a larger, independently authored English and Hinglish evaluation set**, including indirect order queries and medical paraphrases. Score evidence coverage and answer quality separately. Evaluate the existing BM25 implementation and a proposed hybrid lexical-semantic retriever on the same evaluation set, keeping development and final validation separate. This addresses the limitations exposed by the current 5/9 supplementary retrieval result.
+2. **Repeat paired latency measurements** under comparable conditions, alternating run order and separating retrieval from API timing. Then test shorter answers against the same grading criteria. Output now contributes nearly 70% of the optimized token-cost estimate.
+3. **Exercise SQLite with cold caches, concurrent readers and writes**, measuring tail latency and result sizes. This would show where the local warm-cache results cease to predict operator wait time.
+4. **Make support drafts durable and attributable** with authenticated agents, per-ticket draft storage and an edit audit trail before using the desk in a shared support operation.
+
+## AI-assisted development
+
+The engineering instructions document how to run and maintain the repository. The development notes link mistakes, review feedback, corrections and a human decision to the corresponding session evidence. [AGENTS.md](AGENTS.md) · [AI_NOTES.md](AI_NOTES.md) · [Session exports](ai-logs/)

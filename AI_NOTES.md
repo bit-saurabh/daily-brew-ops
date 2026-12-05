@@ -11,7 +11,7 @@ My development workflow consists of:
 3. Reviewing the generated implementation.
 4. Running tests and verifying actual results.
 5. Identifying issues and requesting targeted corrections.
-6. Understanding the implementation before proceeding.
+6. Reviewing implementation behavior and test evidence before proceeding.
 
 I chose an incremental development approach rather than generating the entire project in a single prompt.
 
@@ -41,9 +41,11 @@ I instructed Codex to resolve the knowledge base, evaluation questions, and benc
 
 **Verification:**
 
-Codex reported that the corrected baseline supports execution from both the repository root and the brew_buddy directory. The updated offline test suite passed all 22 tests. Full baseline execution is pending creation of the evaluation dataset.
+Codex reported that the corrected baseline supports execution from both the repository root and the brew_buddy directory. The updated offline test suite passed all 22 tests. A later manual baseline run produced all 15 saved answers. The final audit verified both supported working-directory paths with mocked calls.
 
-**Status:** Fixed; full baseline verification pending.
+**Status:** Fixed; offline checks and subsequent baseline execution completed.
+
+**Evidence:** [M1 review](ai-logs/milestone-01-codex.md#L183-L329) · [Baseline test](tests/test_baseline.py) · [Manual run](ai-logs/milestone-02-codex.md#L1372-L1386)
 
 
 **What I learned:**
@@ -80,6 +82,8 @@ Codex added mocked tests covering unsuccessful completion scenarios. The updated
 
 A successful API request does not necessarily mean that the generated response is complete or suitable for the application.
 
+**Evidence:** [M1 review and correction](ai-logs/milestone-01-codex.md#L269-L333) · [Provider tests](tests/test_llm_provider.py)
+
 ### Issue 3: Incomplete Latency Measurement
 
 **Milestone:** 1 — Benchmarking Preparation
@@ -108,7 +112,9 @@ I decided that the optimized implementation must use equivalent timing boundarie
 
 Codex updated the automated test to verify the timing order and the reported latency_s value. All 22 offline tests passed in 1.56 seconds, as reported by Codex.
 
-**Status:** Fixed and tested offline. Full benchmark verification pending.
+**Status:** Fixed; both saved benchmarks use the documented timing boundary.
+
+**Evidence:** [M1 timing exchange](ai-logs/milestone-01-codex.md#L329-L384) · [Baseline tests](tests/test_baseline.py) · [Optimized tests](tests/test_optimized.py)
 
 **What I learned:**
 
@@ -144,13 +150,11 @@ This change was requested before benchmarking to avoid biasing the evaluation ba
 
 **Verification:**
 
-Reviewed the diff provided by Codex and confirmed that only
-question 4 and its corresponding scoring criterion were changed.
-The knowledge base remains unchanged.
+The displayed M2 diff changed Q4 and its corresponding criterion before the recorded baseline run. The KB remained unchanged. The final audit separately found a Q6 criterion discrepancy: local timestamps support a pre-run edit, but its timing is not conclusively established by the durable record. Both saved Q6 answers satisfy the stricter original criterion; grades and artifacts remain unchanged.
 
-The change was made before any benchmark execution.
+**Status:** Implemented; both saved Q4 answers were graded Good.
 
-**Status:** Implemented; benchmark verification pending.
+**Evidence:** [M2 review](ai-logs/milestone-02-codex.md#L1268-L1369) · [Criteria](brew_buddy/eval/expected.md) · [Grading](brew_buddy/eval/grading.md)
 
 **What I learned:**
 
@@ -177,41 +181,118 @@ Create and freeze supplementary validation questions that are not used to design
 
 **Verification:**
 
-The audit confirmed that the original knowledge base, evaluation questions, scoring criteria and baseline results remain unchanged. Supplementary validation questions have been created but have not yet been executed.
+The M3 audit found that the existing KB, benchmark questions, committed criteria and baseline results remained unchanged during retrieval tuning. Supplementary questions were created and frozen before the final tuning changes; their first-pass results are recorded below.
 
 **What I learned:**
 
 Improving retrieval against a known evaluation dataset can produce optimistic performance estimates. Development-set results and supplementary validation results must be reported separately.
 
-**Status:** Documented; supplementary validation pending.
+**Historical status:** The initial audit preceded the supplementary run.
 
-### Issue 6: To Be Documented
+**Supplementary validation results:**
 
-Reserved for a genuine issue identified during subsequent development.
+After implementing general order-status query expansion and guaranteed medical-policy inclusion for recognized medical enquiries, development-set retrieval coverage improved from 12/13 to 13/13.
 
-## 3. Independent Engineering Decision
+However, the frozen implementation achieved only 5/9 (55.56%) complete evidence retrieval on supplementary validation questions.
 
-### Decision 1: Use the Model's Default Temperature
+The missed queries involved Romanized Hindi spelling variations, unfamiliar delivery-related paraphrases and vocabulary mismatches between customer questions and knowledge entries.
 
-**AI suggestion:**
+**Recorded engineering decision:**
 
-Codex explicitly configured the Gemini model with a temperature of 1.0 to maintain consistent generation settings.
+The chosen approach was not to introduce additional mappings based on the supplementary validation failures. Doing so would compromise the usefulness of these questions as an additional generalization check.
 
-**My decision:**
+The first-pass results were preserved, including the limitations of BM25.
 
-I requested removal of the hardcoded temperature and decided to use the selected model's default generation settings.
+Given the assignment scope and deadline, I prioritized completing the remaining mandatory functionality rather than repeatedly tuning retrieval against small evaluation datasets.
 
-**Reasoning:**
+**Future improvement:**
 
-The initial temperature selection was not supported by model-specific testing. Hardcoding it introduced an unnecessary assumption and could reduce compatibility with other Gemini models.
+Evaluate multilingual semantic embeddings or hybrid BM25 and semantic retrieval using a larger, independent test dataset.
 
-For a fair benchmark, both the baseline and optimized assistant should use the same model and generation configuration.
+**Verification:**
 
-**Trade-off:**
+- Development-set retrieval: 13/13.
+- Supplementary retrieval: 5/9.
+- Offline tests: 56 passed.
+- Evaluated implementation commit: 706ee7c.
+- The KB and committed benchmark criteria remained unchanged during M3 tuning.
 
-Using the model's default temperature does not guarantee deterministic responses. However, it avoids imposing an unverified setting.
+**Status:** Verified and documented. Retrieval implementation frozen.
 
-**Status:** Correction requested; verification pending.
+**Evidence:** [M3 audit](ai-logs/milestone-03-codex.md#L2199-L2255) · [Supplementary results](brew_buddy/eval/heldout.md)
+
+### Issue 6: Initial Interface Readability
+
+**Milestone:** 6.1 — UI refinement
+
+**Problem:** The initial Streamlit interface was functional, but typography, palette, table density and chart labels made it harder to read.
+
+**Detection:** I reviewed the interface and supplied PDF exports. The AI-assisted review identified readability concerns.
+
+**Correction:** Codex standardized typography, introduced neutral light and dark themes with teal accents, aligned metrics and improved table and chart presentation.
+
+**Verification:** Codex reported Chrome checks in both themes and 143 passing offline tests at this milestone. The final acceptance audit repeated focused browser verification.
+
+**What I learned:** Functional tests do not replace visual inspection.
+
+**Status:** Fixed and verified in the reported browser checks.
+
+**Evidence:** [M6.1 review and verification](ai-logs/milestone-06-codex.md#L392-L652)
+
+### Issue 7: Stale Chart Tooltip in Printed Pages
+
+**Milestone:** 6.1 — UI refinement
+
+**Problem:** Unexpected benchmark labels appeared in PDF exports of unrelated application sections.
+
+**Detection:** I supplied PDF exports. The AI-assisted review flagged the unexpected text, and Codex reproduced the hover, navigation and print-preview sequence in Chrome.
+
+**Correction:** Codex removed the floating Vega tooltip while retaining exact values in the benchmark table.
+
+**Verification:** The M6.1 print check and later acceptance-audit print check reported that the stale text did not reappear.
+
+**What I learned:** Browser navigation and print rendering can expose state-related defects that ordinary tests miss.
+
+**Status:** Fixed.
+
+**Evidence:** [M6.1 reproduction and print check](ai-logs/milestone-06-codex.md#L602-L650)
+
+### Final acceptance-audit discoveries
+
+The independent Codex audit identified two additional robustness defects. I authorized targeted corrections following the AI-assisted review.
+
+- **Missing or empty KB:** Both answer paths previously permitted a provider call when the KB was unavailable. The correction rejects missing or empty KB content before generation while preserving valid zero-match retrieval. Mocked tests verify zero provider calls.
+- **Incomplete benchmark evidence:** The comparison previously accepted missing answer text or jointly reordered result arrays. It now validates nonblank answers and canonical question order before presenting grades. Regression tests cover malformed answers and reordered records. The missing-database recovery message was also corrected to initialize from committed CSVs.
+
+**Verification:** Codex reported 168 passing offline tests, 94 passing targeted tests, unchanged hashes for all 32 protected files and no live Gemini calls during release corrections. These checks do not replace the historical live benchmark runs.
+
+## 3. Engineering Decisions and Attribution
+
+### Decision 1: Use the model's default temperature
+
+**What the AI did:** In M1, Codex set `temperature=1.0` on its own. When I asked, it said it had not
+verified that value for this model or tested a lower one. Codex also noted that hardcoding the value
+limits portability across Gemini models.
+
+**AI suggestion I rejected:** In my planning chat, I flagged the setting, and after Codex's answer
+recommended keeping 1.0 as long as baseline and optimized used the same value.
+
+**My independent decision:** I questioned Codex's recommendation to hardcode the temperature at 1.0
+because it was not supported by model-specific testing. I decided to remove the explicit temperature
+setting and use the model's default configuration for both benchmark variants.
+
+**Trade-off:** The default temperature is not deterministic, so single runs can vary. This is listed as
+a limitation in the README.
+
+**Status:** Implemented in the provider; both benchmark variants share the configuration.
+
+**Evidence:** [M1 temperature review](ai-logs/milestone-01-codex.md#L183-L215) · [Change request](ai-logs/milestone-01-codex.md#L295-L301) · [Provider](brew_buddy/llm_provider.py)
+
+### Other recorded decisions
+
+The end-to-end timing correction in Issue 3 rejected Codex's API-only timing proposal to include retrieval and preparation overhead. The decision to preserve supplementary failures in Issue 5 avoided tuning against the additional validation set. These are recorded development decisions; the AI-assisted review and approval process should not be confused with proof of independently originated reasoning.
+
+For the shipment policy, I approved retaining unknown shipment dates for the original supplied records rather than inferring a dispatch date from order creation. This avoids incorrectly flagging DB10231 as a confirmed delay. [M5 instructions](ai-logs/milestone-05-codex.md#L118-L131) · [M6.1 attribution](ai-logs/milestone-06-codex.md#L703-L725) · [Flag tests](tests/test_flags.py)
 
 ## 4. Development Verification Log
 
@@ -230,80 +311,24 @@ Date: 3 December 2026
 - Verified .env.example contains no API credentials.
 
 All Milestone 1 corrections passed offline testing.
-Full baseline benchmarking is pending the evaluation dataset.
+The subsequent baseline and optimized runs each produced 15 saved answers. ChatGPT assisted the baseline review; the final grades were reviewed, completed and approved by me. Both versions retained 14/15 Good answers. The final audit independently reconciled the saved metrics without changing the artifacts.
+
+### Final release verification
+
+M7's separate Windows 11 / Python 3.13.4 environment installed cached dependencies and passed 157 tests in 11.68 seconds. The final acceptance audit passed 157 in 22.89 seconds. After targeted corrections, Codex reported 168 offline tests passing in 10.94 seconds, including 94 targeted tests. The 32 protected artifact hashes matched before and after the corrections. Historical benchmark scores, costs, retrieval coverage, datasets and the existing database remained unchanged. No live Gemini requests were made during the release checks.
 
 ## 5. AI Session Logs
 
-The AI session transcripts associated with project development will be maintained in the ai-logs/ directory.
+Nine nonempty session exports cover the implementation milestones, technical reviews, corrections, benchmarking and final release verification. The M2 and M3 exports contain truncated tool activity; the M2 manual baseline appendix is retrospective.
 
-This document will be updated as implementation, testing, and code review progress.
+- [milestone-01-codex.md](ai-logs/milestone-01-codex.md) — Gemini integration, starter baseline, review and fixes.
+- [milestone-02-codex.md](ai-logs/milestone-02-codex.md) — KB, evaluation design and retrospective baseline-run appendix.
+- [milestone-03-codex.md](ai-logs/milestone-03-codex.md) — BM25, tuning, audit and supplementary evaluation.
+- [milestone-04-codex.md](ai-logs/milestone-04-codex.md) — Comparison, cost calculation and grading approval.
+- [milestone-05-codex.md](ai-logs/milestone-05-codex.md) — SQLite support backend, continuation export.
+- [milestone-06-codex.md](ai-logs/milestone-06-codex.md) — Unified Streamlit app and UI/print refinements.
+- [milestone-06.2-codex.md](ai-logs/milestone-06.2-codex.md) — 100,000-order scalability benchmark.
+- [milestone-07-codex.md](ai-logs/milestone-07-codex.md) — Final documentation, assignment compliance, security review and isolated-environment verification.
+- [final-acceptance-audit-codex.md](ai-logs/final-acceptance-audit-codex.md) — Comprehensive acceptance audit, targeted release corrections and final verification of 168 passing offline tests.
 
-## 6. Milestones 6 and 6.1 Review
-
-### Issue 6: Initial UI Design and Readability
-
-**Milestone:** 6.1 — Streamlit UI Refinement
-
-**Problem:**
-
-The initial AI-generated Streamlit interface was functional, with inconsistent typography, a dominant beige and brown palette, dense tables, and small chart labels.
-
-**How I identified it:**
-
-Manual browser use and PDF exports of all three application sections revealed the readability and consistency issues.
-
-**Correction:**
-
-The refinement standardized typography with bundled Source Sans, introduced neutral light and dark themes with teal accents, improved table readability, aligned the overview metrics, and redesigned the benchmark charts for clearer comparison.
-
-**Verification:**
-
-All 143 offline tests passed after the refinement. All three application sections were visually checked in Chrome in both themes.
-
-**Status:** Fixed and verified.
-
-**What I learned:**
-
-Browser and print review can reveal readability problems that functional tests do not cover.
-
-### Issue 7: Stale Chart Tooltip During Printing
-
-**Milestone:** 6.1 — Streamlit UI Refinement
-
-**Problem:**
-
-PDF exports of unrelated application sections included stray chart metric names, numerical values, and series labels.
-
-**How I identified it:**
-
-I supplied the PDF exports for review. Codex found the stray text and reproduced it in Chrome by hovering over a benchmark bar and navigating to another section. A stale Vega tooltip remained in the accessibility tree and appeared in print preview.
-
-**Correction:**
-
-The revised charts remove the floating tooltip and retain the exact numerical values in the benchmark table.
-
-**Verification:**
-
-A subsequent Chrome print check confirmed that the stray text was absent.
-
-**Status:** Fixed and verified in Chrome.
-
-### Decision 2: Do Not Assume Missing Shipment Dates
-
-**AI suggestion:**
-
-An earlier AI suggestion proposed using created_at + 1 day as the assumed shipment timestamp for the original sample orders.
-
-**Human-approved decision:**
-
-I approved keeping the original shipment timestamps unknown. Synthetic orders have explicitly generated shipment timestamps where applicable.
-
-**Reasoning:**
-
-Order creation time does not establish when an order was shipped. An inferred date could incorrectly flag an order as delayed. Preserving unknown values protects data integrity and makes incomplete operational information visible.
-
-**Verification:**
-
-DB10231 is displayed separately as a shipped order with unknown shipment age. The offline tests verify that it is excluded from confirmed delayed shipments.
-
-**Status:** Implemented and verified offline.
+M0 setup is documented in Git history without a dedicated session export.
